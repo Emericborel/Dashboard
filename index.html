@@ -1264,6 +1264,17 @@ Dans le cadre du suivi de la performance maintenance, nous attirons votre attent
     <!-- NPS -->
     <div class="page" id="page-nps">
       <div class="alert aw" id="nps-warn" style="display:none">⚠ Aucun fichier NPS chargé. Revenez à l'accueil et rechargez avec le fichier NPS National.</div>
+      <div class="card" id="nps-rep" style="margin-bottom:14px">
+        <div class="ct">⭐ NPS évaluation prestataires — répartition des évaluations</div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px">
+          <div class="fl"><label>Prestataire</label><select class="fs" id="nps-f-prest" style="min-width:300px" onchange="renderNpsRep()"><option value="">Tous les prestataires</option></select></div>
+          <div class="fl"><label>Périmètre</label><select class="fs" id="nps-f-ext" onchange="renderNpsRep()"><option value="1">Prestataires externes (comme ServiceNow)</option><option value="0">Toutes les évaluations</option></select></div>
+          <div style="font-size:10px;color:var(--t3);padding-bottom:8px" id="nps-rep-info"></div>
+        </div>
+        <div class="g3" id="nps-rep-dn" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px"></div>
+        <div style="font-size:10px;color:var(--t3);margin-top:6px">👆 Cliquez sur « Détracteurs », « Neutres » ou « Promoteurs » (légende ou part du camembert) pour afficher la liste · NPS = % promoteurs (≥ 9) − % détracteurs (≤ 6) · les filtres du haut (région, mois, magasin…) s'appliquent aussi.</div>
+        <div id="nps-list" style="display:none;margin-top:14px"></div>
+      </div>
       <div class="kg" id="kg-nps"></div>
       <div class="g2">
         <div class="card"><div class="ct">Distribution notes 0→10</div><div class="cw"><canvas id="c-nps-dist"></canvas></div></div>
@@ -2790,6 +2801,13 @@ function _attRank(prefix, rows, keyFn, unit, click, limit){
     _attBars(prefix+"-"+t.toLowerCase(), arr, unit, click);
   });
 }
+function _typeDepuisNomMag(n){
+  n=String(n||"");
+  if(/SUPERMARCH\S*\s*MATCH/i.test(n)) return "Match";
+  if(/HYPERMARCH/i.test(n)) return "Hyper";
+  if(/SUPERMARCH|MARKET/i.test(n)) return "Market";
+  return "";
+}
 function _typeClient(raw, compte){
   if(/SUPERMARCH\S*\s*MATCH/i.test(String(compte||""))) return "Match";
   var l=String(raw||"").trim().toLowerCase();
@@ -2890,7 +2908,7 @@ function buildData(){
     r._x=_isExt(r["Groupe d'affectation"]); r._f=r._x?exFourn(r["Groupe d'affectation"]):"Inconnu";
     r._r=String(r["Region"]||r["Région"]||"INCONNU").trim();
     r._m=String(r["Compte"]||"").trim();
-    r._t=MAG_TYPE_MAP[r._m]||"";
+    r._t=MAG_TYPE_MAP[r._m]||_typeDepuisNomMag(r._m);   // magasin absent des WO → type déduit du nom (HYPERMARCHES → Hyper, SUPERMARCHES → Market, SUPERMARCHES MATCH → Match)
     r._mo=toMonth(r["Créé"]);
     r._d=parseDate(r["Créé"]);
   });
@@ -2921,6 +2939,18 @@ function _magWords(s){
   return norm.split(/[^A-Z0-9]+/).filter(function(t){return t && t.length>1 && !_MAG_STOPWORDS[t];});
 }
 
+// Rattachement approché magasin → BDD : mots distinctifs (hors « SUPERMARCHES », « HYPERMARCHES », « CORA »…) identiques
+// à ≥ 75 % dans les DEUX sens et formats compatibles. Évite qu'un « MARLY-LE-ROI » (78) soit rattaché à un « MARLY » (59).
+var _MAG_GENERIC={SUPERMARCHES:1,SUPERMARCHE:1,HYPERMARCHES:1,HYPERMARCHE:1,CORA:1,MARKET:1,MATCH:1,CARREFOUR:1,MARCHE:1,MARCHES:1,PROXI:1,CITY:1,EXPRESS:1,CONTACT:1,MONTAGNE:0};
+function _magDist(w){ return w.filter(function(x){return !_MAG_GENERIC[x];}); }
+function _magTypes(w){ var t={}; w.forEach(function(x){ if(/^HYPER/.test(x)||x==="CORA")t.H=1; else if(/^SUPER/.test(x))t.S=1; else if(x==="MARKET")t.M=1; else if(x==="MATCH")t.X=1; }); return t; }
+function _magTypeOk(a,b){ var ka=Object.keys(a); if(!ka.length||!Object.keys(b).length) return true; return ka.some(function(k){return b[k];}); }
+function _magFuzzyScore(sw,ew){
+  var ds=_magDist(sw), de=_magDist(ew); if(!ds.length||!de.length) return 0;
+  if(!_magTypeOk(_magTypes(sw),_magTypes(ew))) return 0;
+  var inter=de.filter(function(w){return ds.indexOf(w)>=0;}).length;
+  return inter/(ds.length+de.length-inter);
+}
 var CMM_MAP_ENTRIES=[];   // liste des entrées BDD normalisées
 var CMM_MATCH_CACHE={};   // cache nom magasin WO → entrée BDD (ou null)
 var CMM_UNMATCHED=[];     // magasins WO sans correspondance BDD (visibilité)
@@ -2937,12 +2967,10 @@ function _matchCMM(woMag){
   if(!found){
     var wwords=_magWords(woMag);
     var wset={}; wwords.forEach(function(w){wset[w]=1;});
-    var best=null, bestScore=0.5; // seuil : stricte majorité des mots BDD retrouvés
+    var best=null, bestScore=0.74; // seuil strict : ≥ 75 % de mots distinctifs communs dans les deux sens
     CMM_MAP_ENTRIES.forEach(function(e){
       if(!e.words.length) return;
-      var overlap=0;
-      e.words.forEach(function(w){ if(wset[w]) overlap++; });
-      var score=overlap/e.words.length;
+      var score=_magFuzzyScore(wwords,e.words);
       if(score>bestScore){ bestScore=score; best=e; }
     });
     found=best;
@@ -3014,8 +3042,8 @@ function buildFilters(){
   fill("f-reg",uniq(WO.map(function(r){return r._r;}).filter(function(v){return v!=="INCONNU";})));
   fill("f-type",uniq(WO.map(function(r){return r._t;})));
   fill("f-mois",uniq(WO.map(function(r){return r._mo;})),mL);
-  _buildMultiSelect("prest",uniq(WO.map(function(r){return r._f;}).filter(function(v){return v!=="Inconnu";})).slice(0,500));
-  _buildMultiSelect("mag",uniq(WO.map(function(r){return r._m;})).slice(0,500));
+  _buildMultiSelect("prest",uniq([].concat(WO,QUO,NPS,PREV.map(function(r){return {_f:r._prest};})).map(function(r){return r._f;}).filter(function(v){return v!=="Inconnu";})));
+  _buildMultiSelect("mag",uniq([].concat(WO,QUO,NPS).map(function(r){return r._m;}).concat(PREV.map(function(r){return r._mag;}))));
 }
 
 // ─── Composant multi-select (Magasin / Prestataire) ───
@@ -3810,6 +3838,7 @@ function renderBC(){
 // ═══════════════════════════════════════════════════════════════
 function renderNPS(){
   var nps=fNPS();
+  try{ renderNpsRep(); }catch(e){ console.log("renderNpsRep",e); }
   var warn=document.getElementById("nps-warn");
   if(!nps.length){if(warn)warn.style.display="flex";kg("kg-nps",[{l:"Score NPS",v:"—",s:"Aucune donnée",c:"var(--green)"},{l:"Évaluations",v:"—",s:"",c:"var(--blue)"},{l:"Note moy.",v:"—",s:"",c:"var(--green)"},{l:"% Promoteurs",v:"—",s:"",c:"var(--green)"},{l:"% Détracteurs",v:"—",s:"",c:"var(--red)"}]);return;}
   if(warn)warn.style.display="none";
@@ -3875,6 +3904,120 @@ function renderNPS(){
   var npsMatch=nps.filter(function(r){return r._t==="Match";});
   renderTopFlop("b-nps-top-prest-match","b-nps-flop-prest-match", scoreMap(npsMatch,"_f"));
   renderTopFlop("b-nps-top-mag-match","b-nps-flop-mag-match", scoreMap(npsMatch,"_m"));
+}
+
+// ── NPS : camemberts par type de magasin + liste cliquable (Détracteurs / Neutres / Promoteurs) ──
+var _npsL={t:"",c:"",n:100};
+var NPS_CAT_LIB={D:"Détracteurs",N:"Neutres",P:"Promoteurs"}, NPS_CAT_COL={D:"#E24B4A",N:"#E8B923",P:"#1D9E75"};
+function _npsSk(k){ return String(k).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,""); }
+function _npsWO(r){ // N° du WO : la colonne « Numéro » du NPS peut être le n° d'instance (AINST…) ; on prend la 1re valeur WO…
+  if(r._wo!==undefined) return r._wo;
+  var v=""; for(var k in r){ if(k.charAt(0)==="_") continue; if(/^WO\d+/i.test(String(r[k]||"").trim())){ v=String(r[k]).trim(); break; } }
+  return (r._wo=v||String(r["Numéro_1"]||r["Numéro"]||""));
+}
+function _npsCol(r,test){ for(var k in r){ if(k.charAt(0)!=="_" && test(_npsSk(k))) return String(r[k]==null?"":r[k]).trim(); } return ""; }
+function _npsVerb(r){ return _npsCol(r,function(s){return s.indexOf("valeurdecha")===0;}); }
+function _npsPar(r){ return _npsCol(r,function(s){return /^cr(e|ee)?par$/.test(s);}); }
+function _npsPool(){
+  var ext=(document.getElementById("nps-f-ext")||{value:"1"}).value==="1";
+  var pf=(document.getElementById("nps-f-prest")||{value:""}).value;
+  return fNPS().filter(function(r){ if(ext&&!r._x) return false; if(pf==="__inc"?r._f!=="Inconnu":(pf&&r._f!==pf)) return false; return true; });
+}
+function _npsFillPrest(){
+  var sel=document.getElementById("nps-f-prest"); if(!sel) return;
+  var cnt={}; NPS.forEach(function(r){ cnt[r._f]=(cnt[r._f]||0)+1; });
+  var noms=Object.keys(cnt).filter(function(k){return k!=="Inconnu";}).sort();
+  var sig=noms.join("|")+"|"+(cnt["Inconnu"]||0); if(sel.dataset.sig===sig) return; sel.dataset.sig=sig;
+  var cur=sel.value; while(sel.options.length>1) sel.remove(1);
+  noms.forEach(function(n){ var o=document.createElement("option"); o.value=n; o.textContent=n+" ("+fN(cnt[n])+")"; sel.appendChild(o); });
+  if(cnt["Inconnu"]){ var o2=document.createElement("option"); o2.value="__inc"; o2.textContent="Groupe non externe / non reconnu ("+fN(cnt["Inconnu"])+")"; sel.appendChild(o2); }
+  sel.options[0].textContent="Tous les prestataires ("+noms.length+")"; sel.value=cur;
+}
+function renderNpsRep(){
+  var box=document.getElementById("nps-rep-dn"); if(!box) return;
+  _npsFillPrest();
+  var pool=_npsPool(), info=document.getElementById("nps-rep-info");
+  var types=["Hyper","Market","Match"], extra=pool.filter(function(r){return types.indexOf(r._t)<0;});
+  if(extra.length) types.push("Autre");
+  var tOf=function(r){ return types.indexOf(r._t)>=0?r._t:"Autre"; };
+  if(info) info.textContent=fN(pool.length)+" évaluation(s) · "+(NPS.length-pool.length>0?fN(NPS.length-pool.length)+" hors filtres":"aucune exclue");
+  box.innerHTML=types.map(function(t,i){
+    var rows=pool.filter(function(r){return tOf(r)===t;}), c={D:0,N:0,P:0}; rows.forEach(function(r){c[r._cat]++;});
+    var n=rows.length;
+    return "<div style='border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center'><div style='font-size:12px;font-weight:700;margin-bottom:4px'>NPS évaluation prestataire — "+(t==="Autre"?"Type non renseigné":t)+"</div>"
+      +"<div style='height:170px;position:relative'><canvas id='c-nrep-"+i+"'></canvas></div>"
+      +"<div style='display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:11px'>"
+      +["D","N","P"].map(function(k){ var on=_npsL.t===t&&_npsL.c===k;
+        return "<a onclick=\"npsListe('"+t+"','"+k+"')\" style='display:flex;gap:6px;align-items:center;padding:3px 8px;border-radius:6px;cursor:pointer;border:1px solid "+(on?NPS_CAT_COL[k]:"transparent")+";background:"+(on?"rgba(255,255,255,.06)":"transparent")+"'><i style='width:9px;height:9px;border-radius:2px;background:"+NPS_CAT_COL[k]+";display:inline-block'></i>"+NPS_CAT_LIB[k]
+          +"<b style='margin-left:auto'>"+fN(c[k])+"</b><span style='color:var(--t3);min-width:62px;text-align:right'>("+(n?(c[k]/n*100).toFixed(1).replace(".",","):"0")+" %)</span></a>"; }).join("")
+      +"</div><div style='font-size:10px;color:var(--t3);margin-top:4px'>"+fN(n)+" évaluation(s)</div></div>";
+  }).join("");
+  types.forEach(function(t,i){
+    var rows=pool.filter(function(r){return tOf(r)===t;}), c={D:0,N:0,P:0}; rows.forEach(function(r){c[r._cat]++;});
+    var n=rows.length, sc=n?(c.P-c.D)/n*100:null, id="c-nrep-"+i; dc(id);
+    var cv=document.getElementById(id); if(!cv) return;
+    var centre={id:"cn",afterDraw:function(ch){ var a=ch.chartArea,x=ch.ctx; x.save(); x.textAlign="center"; x.textBaseline="middle"; x.fillStyle=tc(); x.font="800 24px Inter,Arial"; x.fillText(sc===null?"—":sc.toFixed(2).replace(".",","),(a.left+a.right)/2,(a.top+a.bottom)/2); x.restore(); }};
+    try{ CHARTS[id]=new Chart(cv.getContext("2d"),{type:"doughnut",plugins:[centre],
+      data:{labels:["Détracteurs","Neutres","Promoteurs"],datasets:[{data:n?[c.D,c.N,c.P]:[1],backgroundColor:n?[NPS_CAT_COL.D,NPS_CAT_COL.N,NPS_CAT_COL.P]:["rgba(128,128,128,.25)"],borderWidth:1,borderColor:"rgba(0,0,0,.25)"}]},
+      options:{animation:false,responsive:true,maintainAspectRatio:false,cutout:"62%",plugins:{legend:{display:false}},
+        onClick:function(e,els){ if(n&&els.length) npsListe(t,["D","N","P"][els[0].index]); },
+        onHover:function(e,els){ e.native.target.style.cursor=(n&&els.length)?"pointer":"default"; }}}); }catch(e){ console.log("nps rep donut",e); }
+  });
+  if(_npsL.t) npsListe(_npsL.t,_npsL.c,true);
+}
+function _npsListeRows(){
+  var pool=_npsPool(), types=["Hyper","Market","Match"];
+  var rows=pool.filter(function(r){ return r._cat===_npsL.c && (_npsL.t==="Autre"?types.indexOf(r._t)<0:r._t===_npsL.t); });
+  var q=_ssNorm((document.getElementById("nps-l-q")||{value:""}).value).trim();
+  var L=rows.map(function(r){ return {wo:_npsWO(r),mag:r._m||"",grp:String(r["Groupe d'affectation"]||""),note:r._n,verb:_npsVerb(r),par:_npsPar(r),d:r._d,ds:r["Créé"]||""}; });
+  if(q) L=L.filter(function(x){ return _ssNorm([x.wo,x.mag,x.grp,x.verb,x.par].join(" ")).indexOf(q)>=0; });
+  L.sort(function(a,b){ return (b.d?b.d.getTime():0)-(a.d?a.d.getTime():0); });
+  return L;
+}
+function _npsDF(x){ if(!x.d) return String(x.ds||""); var d=x.d, p=function(n){return (n<10?"0":"")+n;}; return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+function npsListe(t,c,keep){
+  if(!keep||_npsL.t!==t||_npsL.c!==c){ if(!keep) _npsL.n=100; }
+  var chg=(_npsL.t!==t||_npsL.c!==c); _npsL.t=t; _npsL.c=c;
+  var box=document.getElementById("nps-list"); if(!box) return;
+  var prevQ=(document.getElementById("nps-l-q")||{value:""}).value; if(chg&&!keep) prevQ="";
+  var L=_npsListeRows(), shown=L.slice(0,_npsL.n), col=NPS_CAT_COL[c];
+  var pf=document.getElementById("nps-f-prest"), pl=pf&&pf.value?pf.options[pf.selectedIndex].textContent.replace(/\s*\(\d[\d\s\u202f]*\)$/,""):"tous prestataires";
+  var th="<th>WO</th><th>Magasin</th><th>Groupe d'affectation</th><th>Note</th><th>Valeur de chaîne (verbatim)</th><th>Créé par</th><th>Date de création</th>";
+  box.style.display="block";
+  box.innerHTML="<div style='border-top:1px solid var(--border);padding-top:12px'><div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px'>"
+    +"<div class='ct' style='margin:0'><span style='color:"+col+"'>●</span> "+NPS_CAT_LIB[c]+" — "+(t==="Autre"?"type non renseigné":t)+" <span style='font-weight:400;font-size:11px;color:var(--t3)'>· "+fN(L.length)+" évaluation(s) · "+pl+"</span></div>"
+    +"<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><input class='fs' id='nps-l-q' placeholder='🔍 WO, magasin, groupe, verbatim…' style='min-width:230px' oninput='npsListe(_npsL.t,_npsL.c,true)'>"
+    +"<button class='btn-sm' onclick='npsListeExcel()' style='background:#12301f;color:#5DCAA5;border:1px solid #1d6a4c'>⬇ Excel</button>"
+    +"<button class='btn-sm' onclick='npsListePDF()' style='background:#33161a;color:#f19a98;border:1px solid #7b2b2e'>⬇ PDF</button>"
+    +"<button class='btn-sm' onclick='npsListeFermer()'>✕ Fermer</button></div></div>"
+    +"<div class='tscroll'><table><thead><tr>"+th+"</tr></thead><tbody>"
+    +(shown.length?shown.map(function(x){ return "<tr><td style='white-space:nowrap'>"+_cmpEsc(x.wo)+"</td><td>"+_cmpEsc(x.mag)+"</td><td>"+_cmpEsc(x.grp)+"</td><td style='text-align:center'>"+x.note+"</td><td style='max-width:420px;white-space:normal'>"+_cmpEsc(x.verb)+"</td><td>"+_cmpEsc(x.par||"—")+"</td><td style='white-space:nowrap'>"+_npsDF(x)+"</td></tr>"; }).join(""):"<tr><td colspan='7' style='text-align:center;color:var(--t3);padding:14px'>Aucune évaluation</td></tr>")
+    +"</tbody></table></div>"
+    +(L.length>shown.length?"<div style='text-align:center;margin-top:8px'><button class='btn-sm' onclick='_npsL.n+=200;npsListe(_npsL.t,_npsL.c,true)'>Afficher 200 de plus ("+fN(shown.length)+" / "+fN(L.length)+")</button></div>":"")
+    +"<div style='font-size:10px;color:var(--t3);margin-top:6px'>Tri : date de création décroissante · l'export Excel / PDF contient <b>toute</b> la liste ("+fN(L.length)+" ligne(s)), pas seulement les lignes affichées.</div></div>";
+  var qi=document.getElementById("nps-l-q"); if(qi){ qi.value=prevQ; if(keep&&prevQ){ qi.focus(); qi.setSelectionRange(prevQ.length,prevQ.length); } }
+  if(!keep) renderNpsRepLegendOnly();
+}
+function renderNpsRepLegendOnly(){ var b=document.getElementById("nps-list"); if(b&&b.scrollIntoView) setTimeout(function(){ b.scrollIntoView({behavior:"smooth",block:"nearest"}); },50); }
+function npsListeFermer(){ _npsL.t=""; _npsL.c=""; var b=document.getElementById("nps-list"); if(b){ b.style.display="none"; b.innerHTML=""; } renderNpsRep(); }
+function _npsListeNom(ext){ return "NPS_"+NPS_CAT_LIB[_npsL.c]+"_"+_npsL.t+"_"+new Date().toISOString().slice(0,10)+"."+ext; }
+function npsListeExcel(){
+  var L=_npsListeRows(); if(!L.length){ toast("Aucune évaluation à exporter",true); return; }
+  if(typeof XLSX==="undefined"||!XLSX.utils){ toast("Bibliothèque Excel indisponible",true); return; }
+  var aoa=[["WO","Magasin","Groupe d'affectation","Note","Valeur de chaîne","Créé par","Date de création"]].concat(L.map(function(x){ return [x.wo,x.mag,x.grp,x.note,x.verb,x.par,_npsDF(x)]; }));
+  var ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[{wch:12},{wch:44},{wch:40},{wch:6},{wch:70},{wch:22},{wch:17}];
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,NPS_CAT_LIB[_npsL.c].slice(0,31)); XLSX.writeFile(wb,_npsListeNom("xlsx"));
+}
+function npsListePDF(){
+  var L=_npsListeRows(); if(!L.length){ toast("Aucune évaluation à exporter",true); return; }
+  var w=window.open("","_blank"); if(!w){ toast("Autorisez les pop-ups pour exporter en PDF",true); return; }
+  var pf=document.getElementById("nps-f-prest"), pl=pf&&pf.value?pf.options[pf.selectedIndex].textContent:"Tous les prestataires";
+  w.document.write("<!DOCTYPE html><html><head><meta charset='UTF-8'><title>NPS "+NPS_CAT_LIB[_npsL.c]+" — "+_npsL.t+"</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#1a1a2e;font-size:10px}h1{font-size:15px;border-bottom:2px solid #004B9B;padding-bottom:6px;margin:0 0 4px}.s{color:#666;margin-bottom:8px}table{width:100%;border-collapse:collapse}th{background:#004B9B;color:#fff;text-align:left;padding:4px 5px;font-size:9px}td{padding:3px 5px;border-bottom:1px solid #e2e4eb;vertical-align:top}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body>"
+    +"<h1>NPS — "+NPS_CAT_LIB[_npsL.c]+" · "+(_npsL.t==="Autre"?"type non renseigné":_npsL.t)+"</h1><div class='s'>"+_cmpEsc(pl)+" · "+fN(L.length)+" évaluation(s) · édité le "+_dfr(new Date())+"</div>"
+    +"<table><thead><tr><th>WO</th><th>Magasin</th><th>Groupe d'affectation</th><th>Note</th><th>Valeur de chaîne</th><th>Créé par</th><th>Créé le</th></tr></thead><tbody>"
+    +L.map(function(x){ return "<tr><td>"+_cmpEsc(x.wo)+"</td><td>"+_cmpEsc(x.mag)+"</td><td>"+_cmpEsc(x.grp)+"</td><td>"+x.note+"</td><td>"+_cmpEsc(x.verb)+"</td><td>"+_cmpEsc(x.par||"—")+"</td><td>"+_npsDF(x)+"</td></tr>"; }).join("")
+    +"</tbody></table><div style='margin-top:10px;font-size:8px;color:#888'>Carrefour — Direction Technique France · Données ServiceNow</div></body></html>");
+  w.document.close(); setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },400);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -7754,7 +7897,7 @@ function selSearch(id){
     all=null; inp.value="";
   });
 }
-(function(){ var ids=["ev-prest","sc-prest","sm-mag","sm-cmm","lg-prest","pv-prest","pv-mag","pv-cmm","al-prest","al-mag","al-cmm","rap-mag-select"];
+(function(){ var ids=["nps-f-prest","ev-prest","sc-prest","sm-mag","sm-cmm","lg-prest","pv-prest","pv-mag","pv-cmm","al-prest","al-mag","al-cmm","rap-mag-select"];
   var run=function(){ ids.forEach(selSearch); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run(); })();
 
