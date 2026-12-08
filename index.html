@@ -899,44 +899,50 @@ tr:hover td{background:rgba(255,255,255,.025)}
           <div class="card"><div class="ct">NPS évaluation prestataire — Match <span id="gtopex-nps-evo-match" style="float:right"></span></div><div class="cw" style="height:170px"><canvas id="gtopex-nps-d-match"></canvas></div><div id="gtopex-nps-leg-match" style="font-size:10px;text-align:center;margin:4px 0 8px"></div><div class="cw" style="height:170px"><canvas id="gtopex-nps-l-match"></canvas></div></div>
         </div>
         <div id="gtopex-nps-note" style="font-size:10px;color:var(--t3);margin-bottom:14px"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🧾 Flop 10 Magasins — Devis en attente de validation par le magasin &gt; 7 jours <span style="color:var(--t3);font-weight:500">(hors « Ouvert »)</span></div>
+        <div data-ttlkey="gtdv" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🧾 Flop 10 Magasins — Devis en attente de validation par le magasin &gt; 7 jours <span style="color:var(--t3);font-weight:500">(hors « Ouvert »)</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Devis en attente &gt; 7 jours — Hyper France</div><div class="cw" style="height:300px"><canvas id="gtopex-dv-hyper"></canvas></div></div>
           <div class="card"><div class="ct">Devis en attente &gt; 7 jours — Market France</div><div class="cw" style="height:300px"><canvas id="gtopex-dv-market"></canvas></div></div>
           <div class="card"><div class="ct">Devis en attente &gt; 7 jours — Match France</div><div class="cw" style="height:300px"><canvas id="gtopex-dv-match"></canvas></div></div>
         </div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">⏳ Flop 10 Magasins — Clôture tickets : WO en attente d'approbation &gt; 30 jours <span style="color:var(--t3);font-weight:500">(clic sur une barre = détail du magasin)</span></div>
+        <div data-ttlkey="gtwo" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">⏳ Flop 10 Magasins — Clôture tickets : WO en attente d'approbation &gt; 30 jours <span style="color:var(--t3);font-weight:500">(clic sur une barre = détail du magasin)</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">WO en attente d'approbation &gt; 30 jours — Hyper France</div><div class="cw" style="height:300px"><canvas id="gtopex-wo-hyper"></canvas></div></div>
           <div class="card"><div class="ct">WO en attente d'approbation &gt; 30 jours — Market France</div><div class="cw" style="height:300px"><canvas id="gtopex-wo-market"></canvas></div></div>
           <div class="card"><div class="ct">WO en attente d'approbation &gt; 30 jours — Match France</div><div class="cw" style="height:300px"><canvas id="gtopex-wo-match"></canvas></div></div>
         </div>
+        <div data-ttlkey="gtpvfl" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔧 Flop 10 Magasins — Préventifs non clôturés <span style="color:var(--t3);font-weight:500">(assignés + en cours + en attente d'approbation · clic sur une barre = détail dans l'onglet Préventif)</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="card"><div class="ct">Préventifs non clôturés — Hyper France</div><div class="cw" style="height:300px"><canvas id="gtopex-pv-fl-hyper"></canvas></div></div>
+          <div class="card"><div class="ct">Préventifs non clôturés — Market France</div><div class="cw" style="height:300px"><canvas id="gtopex-pv-fl-market"></canvas></div></div>
+          <div class="card"><div class="ct">Préventifs non clôturés — Match France</div><div class="cw" style="height:300px"><canvas id="gtopex-pv-fl-match"></canvas></div></div>
+        </div>
         <div id="gtopex-reg-leg" style="display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:11px;margin:0 0 16px;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:8px"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Prestataires — Taux de clôture (hors annulés)</div>
+        <div data-ttlkey="gtptop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Prestataires — Taux de clôture (hors annulés)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div id="gtopex-ptop-hyper"></div></div>
           <div class="card"><div class="ct">Market</div><div id="gtopex-ptop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-ptop-match"></div></div>
         </div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Prestataires — Taux de clôture (hors annulés)</div>
+        <div data-ttlkey="gtpflop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Prestataires — Taux de clôture (hors annulés)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div id="gtopex-pflop-hyper"></div></div>
           <div class="card"><div class="ct">Market</div><div id="gtopex-pflop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-pflop-match"></div></div>
         </div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Prestataires — Taux de clôture (hors annulés) <span style="color:var(--t3);font-weight:500">Préventif</span></div>
+        <div data-ttlkey="gtvtop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Prestataires — Taux de clôture (hors annulés) <span style="color:var(--t3);font-weight:500">Préventif</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div id="gtopex-vtop-hyper"></div></div>
           <div class="card"><div class="ct">Market</div><div id="gtopex-vtop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-vtop-match"></div></div>
         </div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Prestataires — Taux de clôture (hors annulés) <span style="color:var(--t3);font-weight:500">Préventif</span></div>
+        <div data-ttlkey="gtvflop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Prestataires — Taux de clôture (hors annulés) <span style="color:var(--t3);font-weight:500">Préventif</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div id="gtopex-vflop-hyper"></div></div>
           <div class="card"><div class="ct">Market</div><div id="gtopex-vflop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-vflop-match"></div></div>
         </div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">📈 Taux de Clôture par région</div>
+        <div data-ttlkey="gttc" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">📈 Taux de Clôture par région</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div class="cw" style="height:220px"><canvas id="gtopex-tc-hyper"></canvas></div></div>
           <div class="card"><div class="ct">Market</div><div class="cw" style="height:220px"><canvas id="gtopex-tc-market"></canvas></div></div>
@@ -946,6 +952,17 @@ tr:hover td{background:rgba(255,255,255,.025)}
           <div class="card"><div class="ct">Récap taux — Hyper (hors annulés)</div><div id="gtopex-tbl-hyper"></div></div>
           <div class="card"><div class="ct">Récap taux — Market (hors annulés)</div><div id="gtopex-tbl-market"></div></div>
           <div class="card"><div class="ct">Récap taux — Match (hors annulés)</div><div id="gtopex-tbl-match"></div></div>
+        </div>
+        <div data-ttlkey="gtpvtc" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">📈 Taux de clôture préventif par région <span style="color:var(--t3);font-weight:500">(hors annulés · mois de création)</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px">
+          <div class="card"><div class="ct">Hyper</div><div class="cw" style="height:220px"><canvas id="gtopex-pv-tc-hyper"></canvas></div></div>
+          <div class="card"><div class="ct">Market</div><div class="cw" style="height:220px"><canvas id="gtopex-pv-tc-market"></canvas></div></div>
+          <div class="card"><div class="ct">Match</div><div class="cw" style="height:220px"><canvas id="gtopex-pv-tc-match"></canvas></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px">
+          <div class="card"><div class="ct">Récap taux préventif — Hyper (hors annulés)</div><div id="gtopex-pv-tbl-hyper"></div></div>
+          <div class="card"><div class="ct">Récap taux préventif — Market (hors annulés)</div><div id="gtopex-pv-tbl-market"></div></div>
+          <div class="card"><div class="ct">Récap taux préventif — Match (hors annulés)</div><div id="gtopex-pv-tbl-match"></div></div>
         </div>
       </div>
 
@@ -1127,7 +1144,7 @@ Nous avons identifié {nb} magasin(s) de votre périmètre avec des points d'ale
           <div class="fl"><label>Premier lundi</label><input class="fs ac-in" type="date" id="ac-debut" style="width:140px"></div>
           <div class="fl"><label>Toutes les (semaines)</label><input class="fs ac-in" type="number" id="ac-freq" value="2" min="1" max="8" style="width:80px"></div>
           <div class="fl"><label>Pas de relance si relancé il y a moins de (jours)</label><input class="fs ac-in" type="number" id="ac-delai" value="7" min="0" max="60" style="width:80px"></div>
-          <div class="fl"><label>Plafond de mails / cycle</label><input class="fs ac-in" type="number" id="ac-max" value="40" min="1" max="80" style="width:80px"></div>
+          <div class="fl"><label>Plafond de mails / cycle</label><input class="fs ac-in" type="number" id="ac-max" value="40" min="1" max="300" style="width:80px"></div>
           <div class="fl"><label>NPS : derniers jours</label><input class="fs ac-in" type="number" id="ac-npsj" value="30" min="1" max="180" style="width:80px"></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1197,7 +1214,7 @@ Dans le cadre du suivi de la performance maintenance, nous attirons votre attent
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
             <div class="fl"><label>Premier envoi possible à partir du</label><input class="fs mu-in" type="date" id="mu-debut" style="width:140px"></div>
-            <div class="fl"><label>Plafond de mails / cycle</label><input class="fs mu-in" type="number" id="mu-max" value="80" min="1" max="200" style="width:80px"></div>
+            <div class="fl"><label>Plafond de mails / cycle</label><input class="fs mu-in" type="number" id="mu-max" value="80" min="1" max="300" style="width:80px"></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="mu-btn" onclick="muSave()" style="padding:8px 14px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">💾 Enregistrer les réglages</button>
@@ -6288,7 +6305,7 @@ async function rlpEnvoyer(test){
   toast(test?"Test terminé":"Envoi terminé : "+res.filter(function(x){return x.indexOf("✅")>=0;}).length+"/"+jobs.length+" réussi(s)");
 }
 // Garde-fou anti faux-clic sur les envois manuels (un mail à la fois, avec contrôle du quota Gmail côté serveur). Le vrai plafond est le quota Gmail du jour.
-var MAX_ENVOI_MANUEL=150;
+var MAX_ENVOI_MANUEL=250;
 function _rLSsafe(h){ _rlLSset("mc_relances_p",h); }
 
 // ═══════════════════════════════════════════════════════════════
@@ -7967,6 +7984,91 @@ function pvCreateChart(id, type, labels, datasets, opts){
   });
 }
 
+// ── Préventif : taux de clôture par région + flop 10 magasins (couleur = région) ──
+function _pvRegLib(r){ return String(r||"").replace(/_/g," "); }
+function renderPrevRegions(data,pfx){
+  pfx=pfx||"pv-";
+  var types=["Hyper","Market","Match"], seen={};
+  types.forEach(function(t){
+    var id=t.toLowerCase(), rows=data.filter(function(r){return r._type===t && r._e!=="AN";});
+    var mos=[...new Set(rows.map(function(r){return r._mo;}).filter(Boolean))].sort();
+    var regs=Object.keys(REG_COLORS).filter(function(g){return g!=="AUTRE" && rows.some(function(r){return r._reg===g;});});
+    var other=[...new Set(rows.map(function(r){return r._reg;}))].filter(function(g){return g&&!REG_COLORS[g];});
+    regs=regs.concat(other);
+    var ds=regs.map(function(g){
+      return {label:_pvRegLib(g),borderColor:REG_COLORS[g]||"#888",backgroundColor:REG_COLORS[g]||"#888",borderWidth:2,pointRadius:3,tension:.3,spanGaps:true,
+        data:mos.map(function(m){ var x=rows.filter(function(r){return r._reg===g&&r._mo===m;}); return x.length?+(x.filter(function(r){return r._e==="CL";}).length/x.length*100).toFixed(1):null; })};
+    });
+    var cvId=pfx+"tc-"+id; if(CHARTS[cvId]){ try{CHARTS[cvId].destroy();}catch(e){} delete CHARTS[cvId]; }
+    var cv=document.getElementById(cvId);
+    if(cv){ try{ CHARTS[cvId]=new Chart(cv.getContext("2d"),{type:"line",data:{labels:mos.map(mL),datasets:ds},
+      options:{animation:false,responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc(),font:{size:9},boxWidth:9}},tooltip:{callbacks:{label:function(it){return it.dataset.label+" : "+it.parsed.y+" %";}}}},
+        scales:{x:{ticks:{color:tc(),font:{size:9}},grid:{color:gc()}},y:{min:0,max:100,ticks:{color:tc(),font:{size:9},callback:function(v){return v+"%";}},grid:{color:gc()}}}}}); }catch(e){ console.log("pv tc",e); } }
+    // récap par région
+    var agg={}; rows.forEach(function(r){ var a=agg[r._reg]||(agg[r._reg]={n:0,cl:0}); a.n++; if(r._e==="CL") a.cl++; });
+    var tb=Object.keys(agg).map(function(g){return {g:g,n:agg[g].n,t:agg[g].n?agg[g].cl/agg[g].n*100:0};}).sort(function(a,b){return b.t-a.t;});
+    var el=document.getElementById(pfx+"tbl-"+id);
+    if(el) el.innerHTML=tb.length?"<table style='width:100%'><thead><tr><th>Région</th><th style='text-align:right'>Préventifs</th><th style='text-align:right'>Taux clôture</th></tr></thead><tbody>"+tb.map(function(r,i){
+      var c=r.t>=85?"var(--green)":r.t>=60?"var(--blue)":r.t>=40?"var(--amber)":"var(--red)";
+      return "<tr style='background:"+(i%2?"var(--card2)":"var(--card)")+"'><td><span style='display:inline-block;width:8px;height:8px;border-radius:50%;background:"+(REG_COLORS[r.g]||"#888")+";margin-right:7px'></span>"+_pvRegLib(r.g)+"</td><td style='text-align:right;color:var(--t2)'>"+fN(r.n)+"</td><td style='text-align:right;font-weight:700;color:"+c+"'>"+r.t.toFixed(1).replace(".",",")+" %</td></tr>"; }).join("")+"</tbody></table>":"<div style='color:var(--t3);font-size:11px;padding:10px'>Aucune donnée</div>";
+    // flop 10 magasins : préventifs non clôturés
+    var mm={}; data.forEach(function(r){ if(r._type!==t||(r._e!=="AS"&&r._e!=="EC"&&r._e!=="APPRO")||!r._mag) return; var a=mm[r._mag]||(mm[r._mag]={n:0,reg:r._reg}); a.n++; });
+    var sorted=Object.entries(mm).sort(function(a,b){return b[1].n-a[1].n;}).slice(0,10);
+    sorted.forEach(function(e){ seen[e[1].reg]=1; _gtLegRegs[e[1].reg]=1; });
+    regs.forEach(function(g){ seen[g]=1; });
+    _pvFlopBars(pfx+"fl-"+id,sorted);
+  });
+  var lg=document.getElementById(pfx+"reg-leg");
+  if(lg){ var ks=Object.keys(seen).sort(); lg.style.display=ks.length?"flex":"none"; lg.innerHTML=ks.map(function(k){return "<span><i style='display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px;background:"+(REG_COLORS[k]||"#888")+"'></i>"+_pvRegLib(k)+"</span>";}).join(""); }
+}
+function _pvGoMag(mag){
+  go("prev"); try{ renderPrev(); }catch(e){}
+  var sel=document.getElementById("pv-mag"); if(!sel) return;
+  var ok=[].slice.call(sel.options).some(function(o){return o.value===mag;});
+  if(ok){ sel.value=mag; renderPrev(); }
+}
+function _pvFlopBars(canvasId,sorted){
+  var cv=document.getElementById(canvasId); if(!cv) return;
+  if(CHARTS[canvasId]){ try{CHARTS[canvasId].destroy();}catch(e){} delete CHARTS[canvasId]; }
+  var pill={id:"pvPill",afterDatasetsDraw:function(ch){
+    var c=ch.ctx, m=ch.getDatasetMeta(0);
+    if(!sorted.length){ c.save(); c.fillStyle=tc(); c.font="12px sans-serif"; c.textAlign="center"; c.fillText("Aucune donnée",(ch.chartArea.left+ch.chartArea.right)/2,(ch.chartArea.top+ch.chartArea.bottom)/2); c.restore(); return; }
+    m.data.forEach(function(b,i){ var v=String(ch.data.datasets[0].data[i]), y=(b.y+b.base)/2;
+      c.save(); c.font="600 10px sans-serif"; var w=c.measureText(v).width+10;
+      c.fillStyle="rgba(20,20,30,.88)"; c.beginPath(); if(c.roundRect) c.roundRect(b.x-w/2,y-9,w,18,4); else c.rect(b.x-w/2,y-9,w,18); c.fill();
+      c.fillStyle="#fff"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(v,b.x,y); c.restore(); }); }};
+  try{ CHARTS[canvasId]=new Chart(cv.getContext("2d"),{type:"bar",plugins:[pill],
+    data:{labels:sorted.map(function(e){return _gtShort(e[0]);}),datasets:[{data:sorted.map(function(e){return e[1].n;}),backgroundColor:sorted.map(function(e){return REG_COLORS[e[1].reg]||"#888";}),borderWidth:0,categoryPercentage:.96,barPercentage:.96}]},
+    options:{animation:false,responsive:true,maintainAspectRatio:false,
+      onClick:function(ev,els){ if(els&&els.length){ var e=sorted[els[0].index]; if(e) _pvGoMag(e[0]); } },
+      onHover:function(ev,els){ if(ev&&ev.native&&ev.native.target) ev.native.target.style.cursor=(els&&els.length)?"pointer":"default"; },
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:function(it){return it.length?sorted[it[0].dataIndex][0]:"";},label:function(it){var e=sorted[it.dataIndex];return [fN(e[1].n)+" préventif(s) non clôturé(s)","Région : "+_pvRegLib(e[1].reg)];}}}},
+      scales:{x:{grid:{display:false},ticks:{color:tc(),font:{size:9},maxRotation:55,minRotation:55,autoSkip:false}},y:{beginAtZero:true,grid:{color:"rgba(128,128,128,.18)"},ticks:{color:tc(),font:{size:9},precision:0},title:{display:true,text:"Préventifs : nombre",color:tc(),font:{size:9}}}}}}); }catch(e){ console.log("pv flop",e); }
+}
+
+// ── Interrupteur « Titre du bloc dans chaque graphique » (titres balisés data-ttlkey) ──
+function _ttlGet(k){ try{ return localStorage.getItem("mc_ttl_"+k)==="1"; }catch(e){ return false; } }
+function _ttlToggle(k,on){ try{ localStorage.setItem("mc_ttl_"+k,on?"1":"0"); }catch(e){} _ttlApply(); }
+function _ttlApply(){
+  document.querySelectorAll("[data-ttlkey]").forEach(function(h){
+    var k=h.getAttribute("data-ttlkey");
+    if(!h.querySelector(".ttl-sw")){
+      var lb=document.createElement("label"); lb.className="ttl-sw"; lb.style.cssText="float:right;font-weight:400;font-size:10px;color:var(--t3);cursor:pointer;display:flex;align-items:center;gap:5px";
+      lb.innerHTML="<input type='checkbox'> Titre dans chaque graphique";
+      lb.firstChild.addEventListener("change",function(){ _ttlToggle(k,this.checked); });
+      h.insertBefore(lb,h.firstChild);
+    }
+    var on=_ttlGet(k); h.querySelector(".ttl-sw input").checked=on;
+    var txt=""; h.childNodes.forEach(function(n){ if(n.nodeType===3) txt+=n.textContent; }); txt=txt.replace(/\s+/g," ").trim();
+    var grid=h.nextElementSibling; if(!grid) return;
+    grid.querySelectorAll(".card").forEach(function(c){
+      var old=c.querySelector(":scope > .ttl-cap"); if(old) old.remove();
+      if(on){ var cap=document.createElement("div"); cap.className="ttl-cap"; cap.style.cssText="font-size:10px;color:var(--t3);font-weight:500;margin-bottom:3px"; cap.textContent=txt; c.insertBefore(cap,c.firstChild); }
+    });
+  });
+}
+document.addEventListener("DOMContentLoaded",function(){ try{ _ttlApply(); }catch(e){} });
+
 function renderPrev(){
   if(PREV.length===0){
     var kgEl=document.getElementById("pv-kpis");
@@ -8766,13 +8868,13 @@ function ouvrirRapport(htmlContent, titre){
 // GT OPEX
 // ══════════════════════════════════════════════════════════════
 var REG_COLORS = {
-  ILE_DE_FRANCE : "#4CAF50",
-  NORD          : "#FF9800",
-  EST           : "#9C27B0",
-  CENTRE_ALPES  : "#00BCD4",
-  SUD_EST       : "#F44336",
-  SUD_OUEST     : "#795548",
-  OUEST         : "#607D8B",
+  ILE_DE_FRANCE : "#9CD326",
+  NORD          : "#FDAB3D",
+  EST           : "#4ECCC6",
+  CENTRE_ALPES  : "#66CCFF",
+  SUD_EST       : "#FAA2F1",
+  SUD_OUEST     : "#9AADBD",
+  OUEST         : "#9D50DD",
   AUTRE         : "#888888"
 };
 
@@ -9035,6 +9137,7 @@ function renderGTOpex(){
   // ── VUE 2ter : Top / Flop 10 prestataires — taux de clôture PRÉVENTIF ──
   var prevP = moisF ? PREV.filter(function(r){return _gtMoisOk(r,moisF);}) : PREV;
   if(regF) prevP = prevP.filter(function(r){return r._reg===regF;});
+  try{ renderPrevRegions(prevP,"gtopex-pv-"); _gtRenderRegLegend(); }catch(e){ console.log("GT préventif régions",e); }
   ["Hyper","Market","Match"].forEach(function(t){
     var k=t.toLowerCase();
     renderTopFlopPrest(prevP, t, "gtopex-vtop-"+k, "gtopex-vflop-"+k, {f:"_prest", t:"_type", unit:"WO prév.", excl:"AN"});
@@ -10075,13 +10178,13 @@ function scFichesLot(tous){
 }
 
 // Couleurs des régions (palette des slides Click & Repair)
-var GT_RC={CENTRE_ALPES:"#B8F0F8",ILE_DE_FRANCE:"#7ED957",NORD:"#F5A524",OUEST:"#4B2E5E",SUD_EST:"#F8C8D0",SUD_OUEST:"#7F7A7A",EST:"#4A90D9"};
+var GT_RC=REG_COLORS;   // un seul code couleur régions pour tout le dashboard (légende validée)
 var _gtLegRegs={};
 function _gtRenderRegLegend(){
   var el=document.getElementById("gtopex-reg-leg"); if(!el) return;
   var regs=Object.keys(_gtLegRegs).sort();
   el.style.display=regs.length?"flex":"none";
-  el.innerHTML=regs.map(function(k){return "<span><i style='display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px;background:"+(GT_RC[k]||"#888")+"'></i>"+k+"</span>";}).join("");
+  el.innerHTML=regs.map(function(k){return "<span><i style='display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px;background:"+(GT_RC[k]||"#888")+"'></i>"+String(k).replace(/_/g," ")+"</span>";}).join("");
 }
 function _gtShort(n){ n=String(n||""); return n.length>20 ? n.slice(0,19).trim()+"…" : n; }
 // Histogramme vertical : Top 10 magasins, couleur = région, valeur dans une pastille, clic = détail du magasin
