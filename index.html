@@ -5910,7 +5910,7 @@ async function rlEnvoyer(test){
   if(recap){ var byR={}; sel.forEach(function(g){ if(!g.rpm||!g.mailRpm) return; var r=byR[g.rpm]||(byR[g.rpm]={cmm:null,nom:g.rpm,rpm:g.rpm,stores:[],woAtt:0,dv:0,nps:0,woEc:0,mail:g.mailRpm}); r.stores=r.stores.concat(g.stores); r.woAtt+=g.woAtt; r.dv+=g.dv; r.nps+=g.nps; r.woEc+=g.woEc; });
     Object.keys(byR).forEach(function(k){ var r=byR[k]; r.stores.sort(function(a,b){return b.n-a.n;}); jobs.push({lib:"Récap RPM "+k,g:r,to:r.mail,cc:test?"":_ccMerge("",r.mail),B:_rlBuild(r,o,true),xlsx:_rlXlsx(r)}); }); }
   if(test) jobs=jobs.slice(0,1);
-  if(jobs.length>40){ toast("Maximum 40 mails par envoi : décochez des CMM ("+jobs.length+" prévus)",true); return; }
+  if(jobs.length>MAX_ENVOI_MANUEL){ toast("Maximum "+MAX_ENVOI_MANUEL+" mails par envoi : décochez des CMM ("+jobs.length+" prévus)",true); return; }
   if(!test && !confirm("Envoyer "+jobs.length+" mail(s) :\n"+jobs.map(function(j){return "• "+j.lib+" → "+j.to+(j.cc?" (cc "+j.cc+")":"");}).join("\n")+"\n\nChaque mail contient la synthèse PDF"+(jobs.some(function(j){return j.xlsx;})?" + Excel":"")+".\n\nConfirmer ?")) return;
   _rlEnCours=true; var btns=document.querySelectorAll(".rl-send"); btns.forEach(function(b){b.disabled=true;});
   var res=[], hist=_rlLS("mc_relances"), logP=[];
@@ -6268,7 +6268,7 @@ async function rlpEnvoyer(test){
   if(!_adminToken()){ toast("Envoi réservé à l'admin : ouvrez le dashboard avec ?admin=1",true); return; }
   var sel=_rlpSelNames(); if(!sel.length){ toast("Cochez au moins un prestataire",true); return; }
   var manque=sel.filter(function(s){return !s.to;}); if(!test&&manque.length){ toast("Adresse manquante pour : "+manque.map(function(s){return s.f;}).join(", "),true); return; }
-  if(test) sel=sel.slice(0,1); if(sel.length>40){ toast("Maximum 40 mails par envoi ("+sel.length+" cochés)",true); return; }
+  if(test) sel=sel.slice(0,1); if(sel.length>MAX_ENVOI_MANUEL){ toast("Maximum "+MAX_ENVOI_MANUEL+" mails par envoi ("+sel.length+" cochés)",true); return; }
   var o=_rlpParams(), copie=(document.getElementById("rp-copie")||{}).checked?"1":"0";
   var jobs=sel.map(function(s){ return {s:s,B:_rlpBuild(s,o)}; });
   if(!test && !confirm("Envoyer "+jobs.length+" relance(s) prestataire :\n"+jobs.map(function(j){return "• "+j.s.f+" → "+j.s.to+(j.B.cc?" (cc "+j.B.nbCc+")":"");}).join("\n")+"\n\nChaque mail : rapport + fiche score en PDF et Excel (WO à traiter, équipements répétés).\n\nConfirmer ?")) return;
@@ -6287,6 +6287,8 @@ async function rlpEnvoyer(test){
   _rlpEnCours=false; btns.forEach(function(b){b.disabled=false;}); renderRelancesPrest();
   toast(test?"Test terminé":"Envoi terminé : "+res.filter(function(x){return x.indexOf("✅")>=0;}).length+"/"+jobs.length+" réussi(s)");
 }
+// Garde-fou anti faux-clic sur les envois manuels (un mail à la fois, avec contrôle du quota Gmail côté serveur). Le vrai plafond est le quota Gmail du jour.
+var MAX_ENVOI_MANUEL=150;
 function _rLSsafe(h){ _rlLSset("mc_relances_p",h); }
 
 // ═══════════════════════════════════════════════════════════════
