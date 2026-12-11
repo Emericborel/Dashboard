@@ -1349,6 +1349,7 @@ Dans le cadre du suivi de la performance maintenance, nous attirons votre attent
         </div>
         <!-- KPIs -->
         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px" id="pv-kpis"></div>
+        <div id="pv-list" style="display:none;margin-bottom:14px"></div>
         <!-- Camemberts Hyper / Market -->
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Statuts WO Préventif — Hyper</div><div class="cw" style="height:180px"><canvas id="pv-c-statuts-hyper"></canvas></div></div>
@@ -7878,6 +7879,9 @@ function parsePREV(rows){
       _nom  : get(r,["Nom"]).trim(),
       _kind : _prKind(titre, r["Groupe d'affectation"], get(r,["Nom"])),
       _equip: equip,
+      _par  : get(r,["Cr\uFFFD\uFFFD par","Créé par","Crée par","Cree par"]).trim(),
+      _grp  : String(r["Groupe d'affectation"]||"").trim(),
+      _cree : creeRaw,
     });
   });
   // Sécurité fiabilité : un même N° de demande ne doit être compté qu'une fois (l'export « Externe » l'emporte)
@@ -8115,6 +8119,7 @@ function renderPrev(){
     if(kindF&&r._kind!==kindF) return false;
     return true;
   });
+  _pvData=data;
   var tot=data.length,cl=0,ec=0,appro=0,an=0,as_=0;
   data.forEach(function(r){
     if(r._e==="CL")    cl++;
@@ -8147,20 +8152,26 @@ function renderPrev(){
     [{data:[sH.CL,sH.AS,sH.EC,sH.APPRO,sH.AN],
       backgroundColor:["#22c55e","#378ADD","#F59E0B","#E24B4A","#888"],
       borderWidth:0}],
-    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}}});
+    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}},
+     onClick:function(e,els){ if(els&&els.length) pvListe({t:"Hyper",e:["CL","AS","EC","APPRO","AN"][els[0].index]}); },
+     onHover:function(e,els){ e.native.target.style.cursor=(els&&els.length)?"pointer":"default"; }});
   pvCreateChart("pv-c-statuts-market","doughnut",
     ["Clôturés","Assignés","En cours","Att. approbation","Annulés"],
     [{data:[sM.CL,sM.AS,sM.EC,sM.APPRO,sM.AN],
       backgroundColor:["#22c55e","#378ADD","#F59E0B","#E24B4A","#888"],
       borderWidth:0}],
-    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}}});
+    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}},
+     onClick:function(e,els){ if(els&&els.length) pvListe({t:"Market",e:["CL","AS","EC","APPRO","AN"][els[0].index]}); },
+     onHover:function(e,els){ e.native.target.style.cursor=(els&&els.length)?"pointer":"default"; }});
 
   pvCreateChart("pv-c-statuts-match","doughnut",
     ["Clôturés","Assignés","En cours","Att. approbation","Annulés"],
     [{data:[sMa.CL,sMa.AS,sMa.EC,sMa.APPRO,sMa.AN],
       backgroundColor:["#22c55e","#378ADD","#F59E0B","#E24B4A","#888"],
       borderWidth:0}],
-    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}}});
+    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}},
+     onClick:function(e,els){ if(els&&els.length) pvListe({t:"Match",e:["CL","AS","EC","APPRO","AN"][els[0].index]}); },
+     onHover:function(e,els){ e.native.target.style.cursor=(els&&els.length)?"pointer":"default"; }});
 
   // Graphique statuts
   pvCreateChart("pv-c-statuts","doughnut",
@@ -8168,7 +8179,9 @@ function renderPrev(){
     [{data:[cl,as_,ec,appro,an],
       backgroundColor:["#22c55e","#378ADD","#F59E0B","#E24B4A","#888"],
       borderWidth:0}],
-    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}}});
+    {plugins:{legend:{position:"right",labels:{color:tc(),font:{size:10},boxWidth:10}}},
+     onClick:function(e,els){ if(els&&els.length) pvListe({t:"",e:["CL","AS","EC","APPRO","AN"][els[0].index]}); },
+     onHover:function(e,els){ e.native.target.style.cursor=(els&&els.length)?"pointer":"default"; }});
 
   // Graphique taux par prestataire (top 10)
   var pMap={};
@@ -8227,7 +8240,7 @@ function renderPrev(){
         var txC=tx>=85?"var(--green)":tx>=60?"var(--blue)":tx>=40?"var(--amber)":"var(--red)";
         var safe=String(e[0]).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");
         return "<tr style='background:"+(i%2===0?"var(--card)":"var(--card2)")+"'>"
-          +"<td style='font-weight:600;color:var(--blue);cursor:pointer' data-prest='"+safe+"' onclick='openPrestataireDetail(this.dataset.prest)' title='Cliquer pour le détail'>"+e[0]+"</td>"
+          +"<td style='font-weight:600;color:var(--blue);cursor:pointer' data-prest='"+safe+"' onclick='pvListe({p:this.dataset.prest})' title='Cliquer pour voir ses demandes préventif'>"+e[0]+"</td>"
           +"<td>"+fN(e[1].n)+"</td>"
           +"<td style='color:var(--green)'>"+fN(e[1].cl)+"</td>"
           +"<td><span style='font-weight:700;color:"+txC+"'>"+tx.toFixed(1)+"%</span></td>"
@@ -8254,7 +8267,7 @@ function renderPrev(){
         var txC=tx>=85?"var(--green)":tx>=60?"var(--blue)":tx>=40?"var(--amber)":"var(--red)";
         var safe=String(e[0]).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");
         return "<tr style='background:"+(i%2===0?"var(--card)":"var(--card2)")+"'>"
-          +"<td style='font-weight:600;color:var(--blue);cursor:pointer' data-mag='"+safe+"' onclick='openStoreDetail(this.dataset.mag)' title='Cliquer pour le détail'>"+e[0]+"</td>"
+          +"<td style='font-weight:600;color:var(--blue);cursor:pointer' data-mag='"+safe+"' onclick='pvListe({m:this.dataset.mag})' title='Cliquer pour voir ses demandes préventif'>"+e[0]+"</td>"
           +"<td style='color:var(--t2)'>"+(e[1].reg||"").replace(/_/g," ")+"</td>"
           +"<td>"+fN(e[1].n)+"</td>"
           +"<td style='color:var(--green)'>"+fN(e[1].cl)+"</td>"
@@ -8264,6 +8277,67 @@ function renderPrev(){
       }).join("")
       +"</tbody></table></div>";
   }
+  if(_pvL.on) pvListe(null,true);
+}
+
+// ── Préventif : liste des demandes (clic sur camembert / prestataire / magasin) ──
+var _pvData=[], _pvL={on:false,t:"",e:"",p:"",m:"",n:200,st:""};
+var _PV_LIB={CL:"Clôturé achevé",AS:"Assignée",EC:"En cours",APPRO:"En attente d'approbation",AN:"Annulé",BR:"Brouillon",AU:"Autre"};
+function _pvEtat(r){ return _PV_LIB[r._e]&&r._e!=="AU"?_PV_LIB[r._e]:(r._etat||"—"); }
+function _pvDF(r){ var d=r._d; if(d&&!isNaN(d.getTime())){ var p=function(n){return (n<10?"0":"")+n;}; return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes()); } return String(r._cree||""); }
+function _pvListeRows(){
+  var L=(_pvData||[]).filter(function(r){
+    if(_pvL.t && r._type!==_pvL.t) return false;
+    if(_pvL.p && r._prest!==_pvL.p) return false;
+    if(_pvL.m && r._mag!==_pvL.m) return false;
+    var st=_pvL.st;
+    if(st==="") return r._e!=="AN";
+    if(st==="ALL") return true;
+    return r._e===st;
+  });
+  var q=_ssNorm((document.getElementById("pv-l-q")||{value:""}).value).trim();
+  if(q) L=L.filter(function(r){ return _ssNorm([r._num,r._mag,r._equip,r._grp,r._titre,r._par,_pvEtat(r)].join(" ")).indexOf(q)>=0; });
+  L=L.slice().sort(function(a,b){ return (b._d?b._d.getTime():0)-(a._d?a._d.getTime():0); });
+  return L;
+}
+function _pvListeTitre(){
+  if(_pvL.p) return "Préventif — "+_pvL.p;
+  if(_pvL.m) return "Préventif — "+_pvL.m;
+  return "Préventif — "+(_pvL.t||"Tous formats")+" · "+(_PV_LIB[_pvL.e]||"");
+}
+function pvListe(spec,keep){
+  if(spec){ _pvL={on:true,t:spec.t||"",e:spec.e||"",p:spec.p||"",m:spec.m||"",n:200,st:spec.e||""}; }
+  else if(!keep) return;
+  var box=document.getElementById("pv-list"); if(!box) return;
+  var prevQ=(document.getElementById("pv-l-q")||{value:""}).value; if(spec) prevQ="";
+  var L=_pvListeRows(), shown=L.slice(0,_pvL.n);
+  var opts=[["","Tous statuts (hors annulés)"],["CL","Clôturés"],["AS","Assignés"],["EC","En cours"],["APPRO","En attente d'approbation"],["AN","Annulés"],["ALL","Tous y compris annulés"]];
+  var th="<th>Créé</th><th>Créé par</th><th>Compte</th><th>Numéro</th><th>État</th><th>Équipement</th><th>Groupe d'affectation</th><th>Titre de la demande</th>";
+  box.style.display="block";
+  box.innerHTML="<div class='card' style='border:1px solid var(--blue)'><div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px'>"
+    +"<div class='ct' style='margin:0'>📋 "+_cmpEsc(_pvListeTitre())+" <span style='font-weight:400;font-size:11px;color:var(--t3)'>· "+fN(L.length)+" demande(s) · filtres de la page appliqués</span></div>"
+    +"<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'>"
+    +"<select class='fs' id='pv-l-st' onchange='_pvL.st=this.value;_pvL.n=200;pvListe(null,true)'>"+opts.map(function(o){return "<option value='"+o[0]+"'"+(o[0]===_pvL.st?" selected":"")+">"+o[1]+"</option>";}).join("")+"</select>"
+    +"<input class='fs' id='pv-l-q' placeholder='🔍 N°, magasin, équipement, titre…' style='min-width:220px' oninput='pvListe(null,true)'>"
+    +"<button class='btn-sm' onclick='pvListeExcel()' style='background:#12301f;color:#5DCAA5;border:1px solid #1d6a4c'>📥 Excel</button>"
+    +"<button class='btn-sm' onclick='pvListeFermer()'>✕ Fermer</button></div></div>"
+    +"<div class='tscroll' style='max-height:520px;overflow:auto'><table><thead><tr>"+th+"</tr></thead><tbody>"
+    +(shown.length?shown.map(function(r,i){ return "<tr style='background:"+(i%2===0?"var(--card)":"var(--card2)")+"'><td style='white-space:nowrap'>"+_pvDF(r)+"</td><td>"+_cmpEsc(r._par||"—")+"</td><td>"+_cmpEsc(r._mag)+"</td><td style='font-family:monospace;white-space:nowrap'>"+_cmpEsc(r._num)+"</td><td>"+_cmpEsc(_pvEtat(r))+"</td><td>"+_cmpEsc(r._equip||"(vide)")+"</td><td>"+_cmpEsc(r._grp)+"</td><td style='max-width:420px;white-space:normal'>"+_cmpEsc(r._titre)+"</td></tr>"; }).join(""):"<tr><td colspan='8' style='text-align:center;color:var(--t3);padding:14px'>Aucune demande</td></tr>")
+    +"</tbody></table></div>"
+    +(L.length>shown.length?"<div style='text-align:center;margin-top:8px'><button class='btn-sm' onclick='_pvL.n+=300;pvListe(null,true)'>Afficher 300 de plus ("+fN(shown.length)+" / "+fN(L.length)+")</button></div>":"")
+    +"<div style='font-size:10px;color:var(--t3);margin-top:6px'>Tri : date de création décroissante · l'export Excel contient <b>toute</b> la liste ("+fN(L.length)+" ligne(s)).</div></div>";
+  var qi=document.getElementById("pv-l-q"); if(qi){ qi.value=prevQ; if(keep&&prevQ){ qi.focus(); qi.setSelectionRange(prevQ.length,prevQ.length); } }
+  if(spec&&box.scrollIntoView) setTimeout(function(){ box.scrollIntoView({behavior:"smooth",block:"nearest"}); },50);
+}
+function pvListeFermer(){ _pvL.on=false; var b=document.getElementById("pv-list"); if(b){ b.style.display="none"; b.innerHTML=""; } }
+function pvListeExcel(){
+  var L=_pvListeRows(); if(!L.length){ toast("Aucune demande à exporter",true); return; }
+  if(typeof XLSX==="undefined"||!XLSX.utils){ toast("Bibliothèque Excel indisponible",true); return; }
+  var aoa=[["Créé","Créé par","Compte","Numéro","État","Équipement","Groupe d'affectation","Titre de la demande"]].concat(L.map(function(r){ return [_pvDF(r),r._par,r._mag,r._num,_pvEtat(r),r._equip,r._grp,r._titre]; }));
+  var ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[{wch:17},{wch:16},{wch:44},{wch:12},{wch:22},{wch:26},{wch:42},{wch:90}];
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Préventif");
+  var nom=(_pvL.p||_pvL.m||((_pvL.t||"Tous")+"_"+(_PV_LIB[_pvL.e]||""))).replace(/[^\w\-]+/g,"_").slice(0,50);
+  XLSX.writeFile(wb,"Preventif_"+nom+"_"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 function pvKpi(label,val,color,sub){
   return "<div style='background:"+color+"18;border:1px solid "+color+"44;border-radius:8px;padding:10px;text-align:center'>"
