@@ -552,7 +552,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
         <div class="card"><div class="ct">Priorités WO</div><div class="cw"><canvas id="c-prio"></canvas></div></div>
       </div>
       <div class="g13">
-        <div class="card"><div class="ct">Volume mensuel WO</div><div class="cw"><canvas id="c-month"></canvas></div></div>
+        <div class="card"><div class="ct">Volume mensuel WO par statut</div><div class="cw"><canvas id="c-month"></canvas></div></div>
         <div class="card"><div class="ct">WO par type client</div><div class="cw"><canvas id="c-type"></canvas></div></div>
       </div>
       <div class="g2">
@@ -2798,17 +2798,23 @@ function _canonKeys(rows){
   if(!rows||!rows.length) return;
   var skCanon={};
   _CANON_COLS.forEach(function(c){skCanon[_skelKey(c)]=c;});
-  var first=rows[0], renames=[];
-  Object.keys(first).forEach(function(k){
-    if(k.charAt(0)==="_") return;
-    var c=skCanon[_skelKey(k)];
-    if(c && c!==k && first[c]===undefined) renames.push([k,c]);
-  });
-  if(!renames.length) return;
+  // Les en-têtes peuvent différer d'un fichier à l'autre (Hyper / Market… concaténés) :
+  // on calcule donc les renommages PAR JEU DE COLONNES, et non d'après la seule 1re ligne.
+  var cache={};
   rows.forEach(function(r){
-    renames.forEach(function(p){
-      if(r[p[0]]!==undefined){ r[p[1]]=r[p[0]]; delete r[p[0]]; }
-    });
+    var keys=Object.keys(r), sig=keys.join("\u0001"), rn=cache[sig];
+    if(rn===undefined){
+      rn=[];
+      keys.forEach(function(k){
+        if(k.charAt(0)==="_") return;
+        var c=skCanon[_skelKey(k)];
+        if(c && c!==k && r[c]===undefined) rn.push([k,c]);
+      });
+      cache[sig]=rn;
+    }
+    for(var i=0;i<rn.length;i++){
+      var p=rn[i]; if(r[p[0]]!==undefined){ r[p[1]]=r[p[0]]; delete r[p[0]]; }
+    }
   });
 }
 // Squelette d'un libellé de statut : on ne garde que les lettres a-z, donc les
@@ -2877,10 +2883,11 @@ function buildData(){
   // lettres accentuées disparaissent, comme leur remplaçant U+FFFD côté données.
   var EMSK={}; Object.keys(EM_RAW).forEach(function(k){EMSK[_skelStatus(k)]=EM_RAW[k];});
   var PM=buildStatusMap({"1 - Très urgent":"TU","2 - Urgent":"UR","3 - Standard":"ST"});
+  var PMSK={trsurgent:"TU",urgent:"UR",standard:"ST"}; // repli si accents corrompus à la source
   WO.forEach(function(r){
     var _etRaw=_getFuzzy(r,["État","Etat","tat"]);
     r._e=EM[normStatus(_etRaw)]||EMSK[_skelStatus(_etRaw)]||"AU";
-    r._p=PM[normStatus(r["Priorité"])]||"ST";
+    r._p=PM[normStatus(r["Priorité"])]||PMSK[_skelStatus(r["Priorité"])]||"ST";
     r._x=_isExt(r["Groupe d'affectation"]); r._f=r._x?exFourn(r["Groupe d'affectation"]):"Inconnu";
     r._r=String(r["Region"]||r["Région"]||"INCONNU").trim();
     r._m=String(r["Compte"]||"").trim();
@@ -3355,12 +3362,18 @@ function renderOV(){
   dc("c-prio");var pctx=document.getElementById("c-prio");
   if(pctx)CHARTS["c-prio"]=new Chart(pctx,{type:"bar",data:{labels:["Très urgent","Urgent","Standard"],datasets:[{data:[prios.TU,prios.UR,prios.ST],backgroundColor:["#E24B4A","#BA7517","#378ADD"],borderRadius:4}]},
     options:{responsive:true,maintainAspectRatio:false,onHover:_ovHover,onClick:function(e,els){ if(els.length){ var k=["TU","UR","ST"][els[0].index]; ovListe({title:"WO — priorité "+["Très urgent","Urgent","Standard"][els[0].index],p:k,st:"ALL"}); } },plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"rgba(232,234,240,.5)"}},y:{grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)"}}}}});
-  // Mensuel
-  var mMap={};wo.forEach(function(r){if(r._mo){if(!mMap[r._mo])mMap[r._mo]=0;mMap[r._mo]++;}});
+  // Mensuel — barres empilées par statut (valeurs dans les segments)
+  var mMap={};wo.forEach(function(r){if(r._mo){var o=mMap[r._mo]||(mMap[r._mo]={CL:0,AS:0,EC:0,AT:0,AN:0,AU:0});o[etats[r._e]!==undefined?r._e:"AU"]++;}});
   var months=Object.keys(mMap).sort();
+  var _mLab=function(m){ var p=m.split("-"); try{ return new Date(+p[0],+p[1]-1,1).toLocaleDateString("fr-FR",{month:"short",year:"numeric"}); }catch(e){ return mL(m); } };
+  var sOrd=["AT","EC","CL","AS","AN","AU"], sCol={CL:"#52B960",AS:"#8B35C4",EC:"#E0189B",AT:"#10B5D8",AN:"#8a8f98",AU:"#555"};
+  var stackLbl={id:"ovStackLbl",afterDatasetsDraw:function(ch){ var c=ch.ctx; c.save(); c.font="10px sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillStyle="#111";
+    ch.data.datasets.forEach(function(ds,di){ var meta=ch.getDatasetMeta(di); if(meta.hidden) return; meta.data.forEach(function(bar,i){ var v=ds.data[i]; if(!v) return; var h=Math.abs(bar.base-bar.y); if(h>=13){ c.fillStyle=(ds._k==="AS"||ds._k==="EC"||ds._k==="AU")?"#fff":"#111"; c.fillText(String(v),bar.x,(bar.y+bar.base)/2); } }); }); c.restore(); }};
   dc("c-month");var mctx=document.getElementById("c-month");
-  if(mctx)CHARTS["c-month"]=new Chart(mctx,{type:"bar",data:{labels:months.map(mL),datasets:[{data:months.map(function(m){return mMap[m];}),backgroundColor:"rgba(55,138,221,.7)",borderRadius:3}]},
-    options:{responsive:true,maintainAspectRatio:false,onHover:_ovHover,onClick:function(e,els){ if(els.length){ var m=months[els[0].index]; ovListe({title:"WO créés en "+mL(m),mo:m,st:"ALL"}); } },plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}},y:{grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}}}}});
+  if(mctx)CHARTS["c-month"]=new Chart(mctx,{type:"bar",plugins:[stackLbl],data:{labels:months.map(_mLab),datasets:sOrd.filter(function(k){return months.some(function(m){return mMap[m][k]>0;});}).map(function(k){return {label:eL[k],_k:k,data:months.map(function(m){return mMap[m][k];}),backgroundColor:sCol[k],borderWidth:0,barPercentage:.8,categoryPercentage:.9};})},
+    options:{responsive:true,maintainAspectRatio:false,onHover:_ovHover,onClick:function(e,els){ if(els.length){ var m=months[els[0].index], k=CHARTS["c-month"].data.datasets[els[0].datasetIndex]._k; ovListe({title:"WO créés en "+_mLab(m)+" — "+eL[k],mo:m,st:k}); } },
+      plugins:{legend:{position:"bottom",labels:{color:"rgba(232,234,240,.6)",font:{size:10},boxWidth:10}},tooltip:{mode:"index",intersect:false}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}},y:{stacked:true,grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}}}}});
   // Type client
   var tMap={};wo.forEach(function(r){if(r._t){if(!tMap[r._t])tMap[r._t]=0;tMap[r._t]++;}});
   var tKeys=Object.keys(tMap);
