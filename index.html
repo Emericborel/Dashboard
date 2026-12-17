@@ -546,6 +546,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <!-- VUE GÉNÉRALE CURATIF -->
     <div class="page active" id="page-overview">
       <div class="kg" id="kg-ov"></div>
+      <div id="ov-list" style="display:none;margin-bottom:14px"></div>
       <div class="g2">
         <div class="card"><div class="ct">Statuts WO</div><div class="cw"><canvas id="c-stat"></canvas></div></div>
         <div class="card"><div class="ct">Priorités WO</div><div class="cw"><canvas id="c-prio"></canvas></div></div>
@@ -557,6 +558,17 @@ tr:hover td{background:rgba(255,255,255,.025)}
       <div class="g2">
         <div class="card"><div class="ct">WO par région</div><div id="b-reg-ov"></div></div>
         <div class="card"><div class="ct">Top 10 prestataires — Volume WO</div><div id="b-fourn-ov"></div></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <div><div class="ct">Taux de clôture GMAO curatif — par chargé de maintenance (CMM)</div><div class="cs">Clôturés ÷ WO créés hors annulés · tous les WO des magasins du CMM (internes + externes) · filtres du haut appliqués</div></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select class="fs" id="ov-cmm-sort" onchange="renderCmmOv()"><option value="asc">Taux le plus faible d'abord</option><option value="desc">Taux le plus élevé d'abord</option><option value="vol">Volume de WO décroissant</option></select>
+            <label style="font-size:11px;color:var(--t2)">WO min. <input class="fs" type="number" id="ov-cmm-min" value="1" min="1" max="1000" style="width:64px" onchange="renderCmmOv()"></label>
+            <button class="btn-sm" onclick="cmmOvExcel()" style="background:#12301f;color:#5DCAA5;border:1px solid #1d6a4c">📥 Excel</button>
+          </div>
+        </div>
+        <div id="b-cmm-ov" style="max-height:560px;overflow-y:auto"></div>
       </div>
     </div>
 
@@ -930,17 +942,29 @@ tr:hover td{background:rgba(255,255,255,.025)}
           <div class="card"><div class="ct">Market</div><div id="gtopex-pflop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-pflop-match"></div></div>
         </div>
-        <div data-ttlkey="gtvtop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Prestataires — Taux de clôture (hors annulés) <span style="color:var(--t3);font-weight:500">Préventif</span></div>
+        <div data-ttlkey="gtvtop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Prestataires — Taux de clôture <span style="color:var(--t3);font-weight:500">Préventif · hors annulés et en attente d'approbation</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div id="gtopex-vtop-hyper"></div></div>
           <div class="card"><div class="ct">Market</div><div id="gtopex-vtop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-vtop-match"></div></div>
         </div>
-        <div data-ttlkey="gtvflop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Prestataires — Taux de clôture (hors annulés) <span style="color:var(--t3);font-weight:500">Préventif</span></div>
+        <div data-ttlkey="gtvflop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Prestataires — Taux de clôture <span style="color:var(--t3);font-weight:500">Préventif · hors annulés et en attente d'approbation</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Hyper</div><div id="gtopex-vflop-hyper"></div></div>
           <div class="card"><div class="ct">Market</div><div id="gtopex-vflop-market"></div></div>
           <div class="card"><div class="ct">Match</div><div id="gtopex-vflop-match"></div></div>
+        </div>
+        <div data-ttlkey="gtmvtop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🏆 Top 10 Magasins — Taux de clôture <span style="color:var(--t3);font-weight:500">Préventif · hors annulés · clic = liste des préventifs</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="card"><div class="ct">Hyper</div><div id="gtopex-mvtop-hyper"></div></div>
+          <div class="card"><div class="ct">Market</div><div id="gtopex-mvtop-market"></div></div>
+          <div class="card"><div class="ct">Match</div><div id="gtopex-mvtop-match"></div></div>
+        </div>
+        <div data-ttlkey="gtmvflop" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">🔻 Flop 10 Magasins — Taux de clôture <span style="color:var(--t3);font-weight:500">Préventif · hors annulés · clic = liste des préventifs</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="card"><div class="ct">Hyper</div><div id="gtopex-mvflop-hyper"></div></div>
+          <div class="card"><div class="ct">Market</div><div id="gtopex-mvflop-market"></div></div>
+          <div class="card"><div class="ct">Match</div><div id="gtopex-mvflop-match"></div></div>
         </div>
         <div data-ttlkey="gttc" style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">📈 Taux de Clôture par région</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
@@ -1359,9 +1383,12 @@ Dans le cadre du suivi de la performance maintenance, nous attirons votre attent
         <!-- Graphiques -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
           <div class="card"><div class="ct">Statuts WO Préventif</div><div class="cw" style="height:180px"><canvas id="pv-c-statuts"></canvas></div></div>
-          <div class="card"><div class="ct">Taux de clôture par prestataire (hors annulés)</div><div class="cw" style="height:180px"><canvas id="pv-c-taux"></canvas></div></div>
+          <div class="card"><div class="ct">Taux de clôture par prestataire (hors annulés et att. d'approbation)</div><div class="cw" style="height:180px"><canvas id="pv-c-taux"></canvas></div></div>
         </div>
-        <div class="card" style="margin-bottom:14px"><div class="ct">Évolution mensuelle — WO Préventif</div><div class="cw" style="height:180px"><canvas id="pv-c-evol"></canvas></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="card"><div class="ct">Taux de clôture par magasin (hors annulés) <span style="font-weight:400;color:var(--t3);font-size:10px">· top 10 en volume · clic = liste</span></div><div class="cw" style="height:180px"><canvas id="pv-c-taux-mag"></canvas></div></div>
+          <div class="card"><div class="ct">Évolution mensuelle — WO Préventif</div><div class="cw" style="height:180px"><canvas id="pv-c-evol"></canvas></div></div>
+        </div>
         <!-- Tableaux détail -->
         <div id="pv-table-at" style="margin-bottom:14px"></div>
         <div id="pv-table-appro" style="margin-bottom:14px"></div>
@@ -2305,7 +2332,8 @@ function openStoreDetail(mag){
 
   var prevTotal = prevList.length;
   var prevCL = prevList.filter(function(r){return r._e==="CL";}).length;
-  var prevTaux = prevTotal ? (prevCL/prevTotal*100) : 0;
+  var prevBaseM = prevList.filter(function(r){return r._e!=="AN";}).length;   // côté magasin : hors annulés uniquement
+  var prevTaux = prevBaseM ? (prevCL/prevBaseM*100) : 0;
 
   var npsN = npsList.length;
   var npsProm = npsList.filter(function(r){return r._cat==="P";}).length;
@@ -2535,7 +2563,8 @@ function openPrestataireDetail(prest){
   var coutTotal = quoList.reduce(function(s,r){return s+r._c;},0);
   var prevTotal = prevList.length;
   var prevCL = prevList.filter(function(r){return r._e==="CL";}).length;
-  var prevTaux = prevTotal ? (prevCL/prevTotal*100) : 0;
+  var prevBase = prevList.filter(function(r){return r._e!=="AN"&&r._e!=="APPRO";}).length;   // côté prestataire : hors annulés ET att. d'approbation
+  var prevTaux = prevBase ? (prevCL/prevBase*100) : 0;
 
   var kpiHTML = ""
     + _kpiCardSD("WO Total", fN(totalWO), "var(--blue)")
@@ -2543,7 +2572,7 @@ function openPrestataireDetail(prest){
     + _kpiCardSD("En attente", fN(enAttente), "var(--red)")
     + _kpiCardSD("Coût devis", fmt(coutTotal), "#8B5CF6")
     + _kpiCardSD("WO Préventif", fN(prevTotal), "#8B5CF6")
-    + (prevTotal ? _kpiCardSD("Taux clôture Prév. (hors annulés)", prevTaux.toFixed(1)+"%", prevTaux>=70?"var(--green)":"var(--amber)") : "");
+    + (prevTotal ? _kpiCardSD("Taux clôture Prév. (hors annulés et att. appro.)", prevTaux.toFixed(1)+"%", prevTaux>=70?"var(--green)":"var(--amber)") : "");
 
   var bodyHTML = "<div style='display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px'>"+kpiHTML+"</div>"
     + "<div style='margin-bottom:8px;font-size:12px;font-weight:700;color:var(--t2)'>📋 Liste des WO ("+(totalWO>100?"100 plus récents sur "+fN(totalWO):fN(totalWO))+")</div>"
@@ -3302,6 +3331,16 @@ function renderOV(){
     {l:"Devis émis",v:fN(quo.length),s:"",c:"var(--coral)"},
     {l:"Coût total",v:fmt(cout),s:"",c:"var(--purple)"},
   ]);
+  _ovWo=wo;
+  (function(){
+    var acts=[function(){ovListe({title:"Tous les WO (données filtrées)",st:"ALL"});},
+      function(){ovListe({title:"WO clôturés",st:"CL"});},
+      function(){ovListe({title:"WO en attente",st:"AT"});},
+      function(){ovListe({title:"WO assignés",st:"AS"});},
+      function(){ovListe({title:"WO très urgents ouverts",p:"TU",st:"OPEN"});},
+      function(){go("devis");}, function(){go("devis");}];
+    document.querySelectorAll("#kg-ov .kpi").forEach(function(n,i){ if(acts[i]){ n.style.cursor="pointer"; n.title=i>=5?"Ouvrir l'onglet Devis":"Cliquer pour voir le détail des demandes"; n.addEventListener("click",acts[i]); } });
+  })();
   // Statuts donut
   var etats={CL:0,AS:0,EC:0,AT:0,AN:0,AU:0};
   wo.forEach(function(r){if(etats[r._e]!==undefined)etats[r._e]++; else etats.AU++;});
@@ -3310,32 +3349,117 @@ function renderOV(){
   var eKeys=Object.keys(etats).filter(function(k){return etats[k]>0;});
   dc("c-stat");var ctx=document.getElementById("c-stat");
   if(ctx)CHARTS["c-stat"]=new Chart(ctx,{type:"doughnut",data:{labels:eKeys.map(function(k){return eL[k];}),datasets:[{data:eKeys.map(function(k){return etats[k];}),backgroundColor:eKeys.map(function(k){return eC[k];}),borderWidth:0}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:"65%",plugins:{legend:{position:"right",labels:{color:"rgba(232,234,240,.6)",font:{size:10},boxWidth:10}}}}});
+    options:{responsive:true,maintainAspectRatio:false,cutout:"65%",onHover:_ovHover,onClick:function(e,els){ if(els.length){ var k=eKeys[els[0].index]; ovListe({title:"WO — "+eL[k],st:k}); } },plugins:{legend:{position:"right",labels:{color:"rgba(232,234,240,.6)",font:{size:10},boxWidth:10}}}}});
   // Priorités
   var prios={TU:0,UR:0,ST:0};wo.forEach(function(r){if(prios[r._p]!==undefined)prios[r._p]++;});
   dc("c-prio");var pctx=document.getElementById("c-prio");
   if(pctx)CHARTS["c-prio"]=new Chart(pctx,{type:"bar",data:{labels:["Très urgent","Urgent","Standard"],datasets:[{data:[prios.TU,prios.UR,prios.ST],backgroundColor:["#E24B4A","#BA7517","#378ADD"],borderRadius:4}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"rgba(232,234,240,.5)"}},y:{grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)"}}}}});
+    options:{responsive:true,maintainAspectRatio:false,onHover:_ovHover,onClick:function(e,els){ if(els.length){ var k=["TU","UR","ST"][els[0].index]; ovListe({title:"WO — priorité "+["Très urgent","Urgent","Standard"][els[0].index],p:k,st:"ALL"}); } },plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"rgba(232,234,240,.5)"}},y:{grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)"}}}}});
   // Mensuel
   var mMap={};wo.forEach(function(r){if(r._mo){if(!mMap[r._mo])mMap[r._mo]=0;mMap[r._mo]++;}});
   var months=Object.keys(mMap).sort();
   dc("c-month");var mctx=document.getElementById("c-month");
   if(mctx)CHARTS["c-month"]=new Chart(mctx,{type:"bar",data:{labels:months.map(mL),datasets:[{data:months.map(function(m){return mMap[m];}),backgroundColor:"rgba(55,138,221,.7)",borderRadius:3}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}},y:{grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}}}}});
+    options:{responsive:true,maintainAspectRatio:false,onHover:_ovHover,onClick:function(e,els){ if(els.length){ var m=months[els[0].index]; ovListe({title:"WO créés en "+mL(m),mo:m,st:"ALL"}); } },plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}},y:{grid:{color:gc()},ticks:{color:"rgba(232,234,240,.5)",font:{size:10}}}}}});
   // Type client
   var tMap={};wo.forEach(function(r){if(r._t){if(!tMap[r._t])tMap[r._t]=0;tMap[r._t]++;}});
   var tKeys=Object.keys(tMap);
   dc("c-type");var tctx=document.getElementById("c-type");
   if(tctx&&tKeys.length)CHARTS["c-type"]=new Chart(tctx,{type:"doughnut",data:{labels:tKeys,datasets:[{data:tKeys.map(function(k){return tMap[k];}),backgroundColor:PAL,borderWidth:0}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:"60%",plugins:{legend:{position:"right",labels:{color:"rgba(232,234,240,.6)",font:{size:10},boxWidth:10}}}}});
+    options:{responsive:true,maintainAspectRatio:false,cutout:"60%",onHover:_ovHover,onClick:function(e,els){ if(els.length){ var k=tKeys[els[0].index]; ovListe({title:"WO — type client "+k,t:k,st:"ALL"}); } },plugins:{legend:{position:"right",labels:{color:"rgba(232,234,240,.6)",font:{size:10},boxWidth:10}}}}});
   // Régions
   var rMap={};wo.forEach(function(r){if(r._r!=="INCONNU"&&r._e!=="AN"){if(!rMap[r._r])rMap[r._r]={n:0,cl:0};rMap[r._r].n++;if(r._e==="CL")rMap[r._r].cl++;}});
-  hbars("b-reg-ov",Object.entries(rMap).sort(function(a,b){return b[1].n-a[1].n;}).map(function(e){return{l:e[0].replace(/_/g," "),v:e[1].n,tx:e[1].cl/e[1].n*100};}),
-    function(d){return tC(d.tx);},function(d){return fN(d.v)+" WO ("+d.tx.toFixed(0)+"% cl.)";});
+  hbars("b-reg-ov",Object.entries(rMap).sort(function(a,b){return b[1].n-a[1].n;}).map(function(e){return{l:e[0].replace(/_/g," "),k:e[0],v:e[1].n,tx:e[1].cl/e[1].n*100};}),
+    function(d){return tC(d.tx);},function(d){return fN(d.v)+" WO ("+d.tx.toFixed(0)+"% cl.)";},30,function(d){ ovListe({title:"WO — région "+d.l,r:d.k,st:""}); });
   // Top fourn vol
   var fMap={};wo.forEach(function(r){if(r._f!=="Inconnu"){if(!fMap[r._f])fMap[r._f]=0;fMap[r._f]++;}});
   hbars("b-fourn-ov",Object.entries(fMap).sort(function(a,b){return b[1]-a[1];}).slice(0,10).map(function(e){return{l:e[0],v:e[1]};}),
-    "#378ADD",function(d){return fN(d.v)+" WO";});
+    "#378ADD",function(d){return fN(d.v)+" WO";},10,function(d){ ovListe({title:"WO — "+d.l,f:d.l,st:"ALL"}); });
+  _ovWo=wo; renderCmmOv();
+}
+var _ovWo=[], _cmmOvRows=[];
+// ── Vue générale : liste des demandes (clic sur KPI / graphique / barre) ──
+var _ovL={on:false,title:"",st:"",p:"",mo:"",t:"",r:"",f:"",cmm:null,n:200};
+function _ovHover(e,els){ var c=e&&e.native&&e.native.target; if(c) c.style.cursor=els&&els.length?"pointer":"default"; }
+var _OV_LIB={CL:"Clôturé achevé",AS:"Assignée",EC:"En cours",AT:"En attente",AN:"Annulé",AU:"Autre"};
+function _ovEtat(r){ return _OV_LIB[r._e]&&r._e!=="AU"?_OV_LIB[r._e]:String(r["État"]||r["Etat"]||"—"); }
+function _ovPrio(r){ return r._p==="TU"?"Très urgent":r._p==="UR"?"Urgent":"Standard"; }
+function _ovTitre(r){ var ks=["Description courte","Titre de la demande","Description","Résumé","Short description"]; for(var i=0;i<ks.length;i++){ if(r[ks[i]]) return String(r[ks[i]]); } return ""; }
+function _ovDate(r){ var d=_pvDF(r); return d||String(r["Créé"]||""); }
+function _ovRows(){
+  var L=(_ovWo||[]).filter(function(r){
+    if(_ovL.p&&r._p!==_ovL.p) return false;
+    if(_ovL.mo&&r._mo!==_ovL.mo) return false;
+    if(_ovL.t&&r._t!==_ovL.t) return false;
+    if(_ovL.r&&r._r!==_ovL.r) return false;
+    if(_ovL.f&&r._f!==_ovL.f) return false;
+    if(_ovL.cmm!==null){ var k=r._cmm||"Non renseigné (magasin absent de la base CMM)"; if(k!==_ovL.cmm) return false; }
+    var st=_ovL.st;
+    if(st==="") return r._e!=="AN";
+    if(st==="ALL") return true;
+    if(st==="OPEN") return r._e!=="CL"&&r._e!=="AN";
+    return r._e===st;
+  });
+  var q=_ssNorm((document.getElementById("ov-l-q")||{value:""}).value).trim();
+  if(q) L=L.filter(function(r){ return _ssNorm([r["Numéro"],r._m,r._f,r["Groupe d'affectation"],_ovTitre(r),r._cmm,_ovEtat(r)].join(" ")).indexOf(q)>=0; });
+  return L.slice().sort(function(a,b){ return (b._d?b._d.getTime():0)-(a._d?a._d.getTime():0); });
+}
+function ovListe(spec,keep){
+  if(spec){ _ovL={on:true,title:spec.title||"",st:spec.st===undefined?"":spec.st,p:spec.p||"",mo:spec.mo||"",t:spec.t||"",r:spec.r||"",f:spec.f||"",cmm:spec.cmm===undefined?null:spec.cmm,n:200}; }
+  else if(!keep) return;
+  var box=document.getElementById("ov-list"); if(!box) return;
+  var prevQ=(document.getElementById("ov-l-q")||{value:""}).value; if(spec) prevQ="";
+  var L=_ovRows(), shown=L.slice(0,_ovL.n);
+  var opts=[["","Tous statuts (hors annulés)"],["CL","Clôturés"],["AS","Assignés"],["EC","En cours"],["AT","En attente"],["OPEN","Ouverts (ni clôturés ni annulés)"],["AN","Annulés"],["ALL","Tous y compris annulés"]];
+  var th="<th>Créé</th><th>Numéro</th><th>État</th><th>Priorité</th><th>Compte</th><th>Région</th><th>Type</th><th>Prestataire</th><th>Groupe d'affectation</th><th>CMM</th><th>Description</th>";
+  box.style.display="block";
+  box.innerHTML="<div class='card' style='border:1px solid var(--blue)'><div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px'>"
+    +"<div class='ct' style='margin:0'>📋 "+_cmpEsc(_ovL.title)+" <span style='font-weight:400;font-size:11px;color:var(--t3)'>· "+fN(L.length)+" demande(s) · filtres du haut appliqués</span></div>"
+    +"<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'>"
+    +"<select class='fs' onchange='_ovL.st=this.value;_ovL.n=200;ovListe(null,true)'>"+opts.map(function(o){return "<option value='"+o[0]+"'"+(o[0]===_ovL.st?" selected":"")+">"+o[1]+"</option>";}).join("")+"</select>"
+    +"<input class='fs' id='ov-l-q' placeholder='🔍 N°, magasin, prestataire, description…' style='min-width:230px' oninput='ovListe(null,true)'>"
+    +"<button class='btn-sm' onclick='ovListeExcel()' style='background:#12301f;color:#5DCAA5;border:1px solid #1d6a4c'>📥 Excel</button>"
+    +"<button class='btn-sm' onclick='ovListeFermer()'>✕ Fermer</button></div></div>"
+    +"<div class='tscroll' style='max-height:520px;overflow:auto'><table><thead><tr>"+th+"</tr></thead><tbody>"
+    +(shown.length?shown.map(function(r,i){ return "<tr style='background:"+(i%2===0?"var(--card)":"var(--card2)")+"'><td style='white-space:nowrap'>"+_cmpEsc(_ovDate(r))+"</td><td style='font-family:monospace;white-space:nowrap'>"+_cmpEsc(r["Numéro"]||"")+"</td><td>"+_cmpEsc(_ovEtat(r))+"</td><td>"+_ovPrio(r)+"</td><td>"+_cmpEsc(r._m)+"</td><td>"+_cmpEsc(String(r._r||"").replace(/_/g," "))+"</td><td>"+_cmpEsc(r._t||"")+"</td><td>"+_cmpEsc(r._f)+"</td><td>"+_cmpEsc(r["Groupe d'affectation"]||"")+"</td><td>"+_cmpEsc(r._cmm||"")+"</td><td style='max-width:420px'>"+_cmpEsc(_ovTitre(r))+"</td></tr>"; }).join(""):"<tr><td colspan='11' style='text-align:center;color:var(--t3);padding:14px'>Aucune demande</td></tr>")
+    +"</tbody></table></div>"
+    +(L.length>shown.length?"<div style='text-align:center;margin-top:8px'><button class='btn-sm' onclick='_ovL.n+=300;ovListe(null,true)'>Afficher 300 de plus ("+fN(shown.length)+" / "+fN(L.length)+")</button></div>":"")
+    +"<div style='font-size:10px;color:var(--t3);margin-top:6px'>Tri : date de création décroissante · l'export Excel contient <b>toute</b> la liste ("+fN(L.length)+" ligne(s)).</div></div>";
+  var qi=document.getElementById("ov-l-q"); if(qi){ qi.value=prevQ; if(keep&&prevQ){ qi.focus(); qi.setSelectionRange(prevQ.length,prevQ.length); } }
+  if(spec&&box.scrollIntoView) setTimeout(function(){ box.scrollIntoView({behavior:"smooth",block:"nearest"}); },50);
+}
+function ovListeFermer(){ _ovL.on=false; var b=document.getElementById("ov-list"); if(b){ b.style.display="none"; b.innerHTML=""; } }
+function ovListeExcel(){
+  var L=_ovRows(); if(!L.length){ toast("Aucune demande à exporter",true); return; }
+  if(typeof XLSX==="undefined"||!XLSX.utils){ toast("Bibliothèque Excel indisponible",true); return; }
+  var aoa=[["Créé","Numéro","État","Priorité","Compte","Région","Type client","Prestataire","Groupe d'affectation","CMM","Description"]].concat(L.map(function(r){ return [_ovDate(r),r["Numéro"]||"",_ovEtat(r),_ovPrio(r),r._m,String(r._r||"").replace(/_/g," "),r._t||"",r._f,r["Groupe d'affectation"]||"",r._cmm||"",_ovTitre(r)]; }));
+  var ws=XLSX.utils.aoa_to_sheet(aoa); ws["!cols"]=[{wch:17},{wch:12},{wch:18},{wch:12},{wch:40},{wch:18},{wch:10},{wch:30},{wch:40},{wch:24},{wch:80}];
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"WO");
+  XLSX.writeFile(wb,"WO_"+(_ovL.title||"liste").replace(/[^\w\-]+/g,"_").slice(0,50)+"_"+new Date().toISOString().slice(0,10)+".xlsx");
+}
+
+function renderCmmOv(){
+  var el=document.getElementById("b-cmm-ov"); if(!el) return;
+  var min=parseInt((document.getElementById("ov-cmm-min")||{value:"1"}).value,10)||1, sort=(document.getElementById("ov-cmm-sort")||{value:"asc"}).value;
+  var m={};
+  (_ovWo||[]).forEach(function(r){
+    if(r._e==="AN") return;
+    var k=r._cmm||"Non renseigné (magasin absent de la base CMM)";
+    var a=m[k]||(m[k]={l:k,n:0,cl:0,regs:{}}); a.n++; if(r._e==="CL") a.cl++; if(r._r) a.regs[r._r]=(a.regs[r._r]||0)+1;
+  });
+  var L=Object.keys(m).map(function(k){ var a=m[k]; a.v=a.n?a.cl/a.n*100:0;
+      var br=Object.keys(a.regs).sort(function(x,y){return a.regs[y]-a.regs[x];})[0]||""; a.reg=br.replace(/_/g," "); return a; })
+    .filter(function(a){return a.n>=min;});
+  L.sort(function(a,b){ return sort==="desc"?(b.v-a.v||b.n-a.n):sort==="vol"?(b.n-a.n):(a.v-b.v||b.n-a.n); });
+  _cmmOvRows=L;
+  hbars("b-cmm-ov",L,function(d){return tC(d.v);},function(d){return d.v.toFixed(1).replace(".",",")+"% · "+fN(d.cl)+"/"+fN(d.n)+" WO"+(d.reg?" · "+d.reg:"");},500,function(d){ ovListe({title:"WO — CMM "+d.l,cmm:d.l,st:""}); });
+}
+function cmmOvExcel(){
+  if(!_cmmOvRows.length){ toast("Aucune donnée à exporter",true); return; }
+  if(typeof XLSX==="undefined"||!XLSX.utils){ toast("Bibliothèque Excel indisponible",true); return; }
+  var ws=XLSX.utils.aoa_to_sheet([["Chargé de maintenance (CMM)","Région principale","WO créés (hors annulés)","Clôturés","Taux de clôture"]].concat(_cmmOvRows.map(function(a){ return [a.l,a.reg,a.n,a.cl,+a.v.toFixed(1)]; })));
+  ws["!cols"]=[{wch:40},{wch:20},{wch:22},{wch:12},{wch:14}];
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Taux par CMM"); XLSX.writeFile(wb,"Taux_cloture_curatif_par_CMM_"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -4317,7 +4441,7 @@ function calcKPIs(wo,quo,nps){
 
 // KPI Préventif pour le rapport prestataire (formulaire Contacts → Envoi groupé)
 function calcKPIsPrev(prev){
-  var n=prev.filter(function(r){return r._e!=="AN";}).length;
+  var n=prev.filter(function(r){return r._e!=="AN"&&r._e!=="APPRO";}).length;   // hors annulés ET hors « en attente d'approbation »
   var cl=prev.filter(function(r){return r._e==="CL";}).length;
   var appro=prev.filter(function(r){return r._e==="APPRO";}).length;
   var enCours=prev.filter(function(r){return r._e==="AS"||r._e==="EC";}).length;
@@ -4330,8 +4454,8 @@ function calcKPIsPrev(prev){
 function _prevStat(rows){
   var c={AS:0,EC:0,CL:0,APPRO:0,AN:0,AUT:0};
   rows.forEach(function(r){ if(c[r._e]!==undefined) c[r._e]++; else c.AUT++; });
-  var n=rows.length-c.AN;
-  return {tot:rows.length, n:n, as:c.AS, ec:c.EC, cl:c.CL, appro:c.APPRO, an:c.AN, aut:c.AUT, taux:n?c.CL/n*100:0};
+  var n=rows.length-c.AN, b=n-c.APPRO;   // b = base du taux prestataire (hors annulés ET hors att. d'approbation)
+  return {tot:rows.length, n:n, b:b, as:c.AS, ec:c.EC, cl:c.CL, appro:c.APPRO, an:c.AN, aut:c.AUT, taux:b>0?c.CL/b*100:0};
 }
 function prevKindBlocks(prev){
   var out=[];
@@ -4355,7 +4479,7 @@ function _prevDonut(titre,x,pdf){
       paths+="<path d='M"+(cx+R*c(a0))+" "+(cy+R*sn(a0))+" A"+R+" "+R+" 0 "+lg+" 1 "+(cx+R*c(a1))+" "+(cy+R*sn(a1))+" L"+(cx+r*c(a1))+" "+(cy+r*sn(a1))+" A"+r+" "+r+" 0 "+lg+" 0 "+(cx+r*c(a0))+" "+(cy+r*sn(a0))+" Z' fill='"+e[2]+"' stroke='#fff' stroke-width='1'/>"; a0=a1; }); }
   var leg=sl.map(function(e){ return "<div style='display:flex;align-items:center;gap:5px;font-size:"+(pdf?"9":"11")+"px'><span style='width:9px;height:9px;border-radius:2px;background:"+e[2]+";display:inline-block'></span>"+e[0]+" : <b>"+fN(e[1])+"</b> ("+(tot?(e[1]/tot*100).toFixed(1).replace(".",","):"0")+" %)</div>"; }).join("");
   return "<div style='display:inline-block;vertical-align:top;margin:6px 14px 6px 0;min-width:190px'><div style='font-size:"+(pdf?"10":"12")+"px;font-weight:600;margin-bottom:4px'>"+titre+"</div>"
-    +"<div style='display:flex;align-items:center;gap:10px'><svg width='96' height='96' viewBox='0 0 120 120'>"+paths+"<text x='60' y='58' text-anchor='middle' font-size='15' font-weight='700' fill='"+(pdf?"#1a1a2e":"currentColor")+"'>"+(x.n?x.taux.toFixed(0):"–")+(x.n?" %":"")+"</text><text x='60' y='72' text-anchor='middle' font-size='8' fill='#888'>clôturé</text></svg><div>"+leg+"</div></div></div>";
+    +"<div style='display:flex;align-items:center;gap:10px'><svg width='96' height='96' viewBox='0 0 120 120'>"+paths+"<text x='60' y='58' text-anchor='middle' font-size='15' font-weight='700' fill='"+(pdf?"#1a1a2e":"currentColor")+"'>"+(x.b>0?x.taux.toFixed(0):"–")+(x.b>0?" %":"")+"</text><text x='60' y='72' text-anchor='middle' font-size='8' fill='#888'>clôturé</text></svg><div>"+leg+"</div></div></div>";
 }
 function prevKindHTML(prev,mode){ // mode "app" (aperçu écran) ou "pdf"
   var B=prevKindBlocks(prev); if(!B.length) return "";
@@ -4373,11 +4497,11 @@ function prevKindHTML(prev,mode){ // mode "app" (aperçu écran) ou "pdf"
     var th=pdf?"style='text-align:left;font-size:9px;color:#888;padding:5px 6px;border-bottom:1px solid #e2e4eb'":"", td=pdf?"style='padding:5px 6px;border-bottom:1px solid #f0f0f0;font-size:11px'":"";
     var showA=b.types.some(function(t){return t.s.appro>0;}), showN=b.types.some(function(t){return t.s.an>0;});
     var rowsH=b.types.concat([{type:"Total",s:a}]).map(function(t){ var x=t.s, tot=t.type==="Total";
-      return "<tr"+(tot?" style='font-weight:700'":"")+"><td "+td+">"+t.type+"</td><td "+td+">"+fN(x.n)+"</td><td "+td+">"+fN(x.as)+"</td><td "+td+">"+fN(x.ec)+"</td><td "+td+">"+fN(x.cl)+"</td>"+(showA?"<td "+td+">"+fN(x.appro)+"</td>":"")+(showN?"<td "+td+">"+fN(x.an)+"</td>":"")+"<td "+td+"><b>"+(x.n?x.taux.toFixed(1).replace(".",",")+" %":"—")+"</b></td></tr>"; }).join("");
-    var hd=["Type de client","Demandes","Assignées","En cours","Clôturées"].concat(showA?["Att. approb."]:[]).concat(showN?["Annulées (exclues)"]:[]).concat(["Taux d'avancement"]);
+      return "<tr"+(tot?" style='font-weight:700'":"")+"><td "+td+">"+t.type+"</td><td "+td+">"+fN(x.n)+"</td><td "+td+">"+fN(x.as)+"</td><td "+td+">"+fN(x.ec)+"</td><td "+td+">"+fN(x.cl)+"</td>"+(showA?"<td "+td+">"+fN(x.appro)+"</td>":"")+(showN?"<td "+td+">"+fN(x.an)+"</td>":"")+"<td "+td+"><b>"+(x.b>0?x.taux.toFixed(1).replace(".",",")+" %":"—")+"</b></td></tr>"; }).join("");
+    var hd=["Type de client","Demandes","Assignées","En cours","Clôturées"].concat(showA?["Att. approb."]:[]).concat(showN?["Annulées (exclues)"]:[]).concat(["Taux d'avancement (hors att. approb.)"]);
     h+="<div class='tscroll'><table style='width:100%;border-collapse:collapse'><thead><tr>"+hd.map(function(x){return "<th "+th+">"+x+"</th>";}).join("")+"</tr></thead><tbody>"+rowsH+"</tbody></table></div>";
   });
-  h+= pdf ? "<div style='font-size:9px;color:#888;margin-top:4px'>Taux d'avancement = clôturées ÷ demandes hors annulées.</div>" : "<div style='font-size:10px;color:var(--t3);margin-top:4px'>Taux d'avancement = clôturées ÷ demandes hors annulées.</div>";
+  h+= pdf ? "<div style='font-size:9px;color:#888;margin-top:4px'>Taux d'avancement = clôturées ÷ demandes hors annulées et hors en attente d'approbation (statut qui dépend du magasin).</div>" : "<div style='font-size:10px;color:var(--t3);margin-top:4px'>Taux d'avancement = clôturées ÷ demandes hors annulées et hors en attente d'approbation (statut qui dépend du magasin).</div>";
   return h;
 }
 
@@ -5221,7 +5345,9 @@ function _tnPrev(periode, backlog){
   var cl=periode.filter(function(r){return r.e==="CL";}).length;
   var T=[{lib:"0 à 30 j",min:0,max:30},{lib:"31 à 60 j",min:31,max:60},{lib:"61 à 90 j",min:61,max:90},{lib:"plus de 90 j",min:91,max:1e9}].map(function(t){ var l=ouv.filter(function(r){ return r.age>=t.min&&r.age<=t.max; }); return {lib:t.lib,n:l.length,appro:l.filter(function(r){return r.e==="APPRO";}).length}; });
   var vieux=0; ouv.forEach(function(r){ if(r.age>vieux) vieux=r.age; });
-  return {n:periode.length,cl:cl,taux:periode.length?cl/periode.length*100:null,appro:periode.filter(function(r){return r.e==="APPRO";}).length,
+  // Côté prestataire : taux = clôturés ÷ demandes hors annulés ET hors « en attente d'approbation » (dépend du magasin)
+  var base=periode.filter(function(r){return r.e!=="APPRO";});
+  return {n:base.length,cl:cl,taux:base.length?cl/base.length*100:null,appro:periode.filter(function(r){return r.e==="APPRO";}).length,
     enCours:periode.filter(function(r){return r.e==="AS"||r.e==="EC";}).length,ouv:ouv.length,tr:T,vieux:vieux,plus60:T[2].n+T[3].n,ouvAppro:T.reduce(function(a,t){return a+t.appro;},0)};
 }
 function _tnNiveau(rows, score){
@@ -5267,7 +5393,7 @@ function _tnPrevHtml(C){
   if(!P) return "<div style='"+box+"background:#f3f4f8;border-left:4px solid #888;color:#444'><b>Maintenance préventive.</b> Aucun WO préventif n'est rattaché à votre périmètre sur la période : rien à signaler sur ce volet.</div>";
   var J=C.prevJ, okT=P.taux!==null&&(!J.k||P.taux>=J.att), bad=(P.taux!==null&&!okT)||P.plus60>0, col=bad?"#BA7517":"#1D9E75", bg=bad?"#FFF7E8":"#E9F7F1", tc=bad?"#5a3d0a":"#0b4a37";
   var h="<div style='"+box+"background:"+bg+";border-left:4px solid "+col+";color:"+tc+"'><b>Maintenance préventive — votre périmètre en comporte.</b><br>"
-   +(P.n?P.n+" WO préventif(s) créé(s) depuis janvier, dont <b>"+P.cl+"</b> clôturé(s) : taux de clôture <b>"+_tnPct(P.taux)+"</b>. "+(J.k?"Objectif à "+J.lib+" : <b>"+J.att+" %</b> ("+(okT?"atteint":"non atteint")+")":"Aucun jalon intermédiaire échu")+" — objectif au 31/12 : <b>"+C.obj.prev+" %</b> (suivi "+J.libK+"). Les préventifs ne sont pas tous créés au même moment : tous ceux créés dans l'année doivent être clôturés d'ici fin décembre.":"Aucun WO préventif créé depuis janvier.")
+   +(P.n?P.n+" WO préventif(s) (hors annulés et en attente d'approbation) créé(s) depuis janvier, dont <b>"+P.cl+"</b> clôturé(s) : taux de clôture <b>"+_tnPct(P.taux)+"</b>. "+(J.k?"Objectif à "+J.lib+" : <b>"+J.att+" %</b> ("+(okT?"atteint":"non atteint")+")":"Aucun jalon intermédiaire échu")+" — objectif au 31/12 : <b>"+C.obj.prev+" %</b> (suivi "+J.libK+"). Les préventifs ne sont pas tous créés au même moment : tous ceux créés dans l'année doivent être clôturés d'ici fin décembre.":"Aucun WO préventif créé depuis janvier.")
    +(P.ouv?"<br>À ce jour, <b>"+P.ouv+"</b> WO préventif(s) restent à clôturer (dont "+P.ouvAppro+" en attente d'approbation) ; le plus ancien a été créé il y a <b>"+P.vieux+" jours</b>.":"<br>Aucun WO préventif en retard à ce jour.")+"</div>";
   if(P.ouv){
     h+="<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;border:1px solid #eceef3;font-size:12px;margin:0 0 10px'><tr style='background:#f3f4f8'><th align='left' style='padding:6px 10px;font-size:10px;color:#666;text-transform:uppercase'>Ancienneté de la demande préventive</th><th style='padding:6px 10px;font-size:10px;color:#666;text-transform:uppercase'>WO à clôturer</th><th style='padding:6px 10px;font-size:10px;color:#666;text-transform:uppercase'>dont en attente d'approbation</th></tr>"
@@ -5278,7 +5404,7 @@ function _tnPrevHtml(C){
 }
 function _tnPrevPdf(C, th, td){
   var P=C.prevA; if(!P) return "<h3 style='font-size:13px;color:#004B9B;margin:16px 0 4px'>Maintenance préventive</h3><div style='font-size:11px'>Aucun WO préventif rattaché à ce périmètre sur la période.</div>";
-  var h="<h3 style='font-size:13px;color:#004B9B;margin:16px 0 4px'>Maintenance préventive</h3><div style='font-size:11px'>"+(P.n?P.n+" WO préventifs créés depuis janvier · "+P.cl+" clôturés · taux de clôture <b>"+_tnPct(P.taux)+"</b> (jalon "+(C.prevJ.k?C.prevJ.att+" % à "+C.prevJ.lib:"aucun échu")+" · objectif "+C.obj.prev+" % au 31/12, suivi "+C.prevJ.libK+") · "+P.enCours+" en cours · "+P.appro+" en attente d'approbation.":"Aucun WO préventif créé depuis janvier.")+" Retard actuel : <b>"+P.ouv+"</b> WO à clôturer"+(P.ouv?", le plus ancien créé il y a "+P.vieux+" jours":"")+".</div>";
+  var h="<h3 style='font-size:13px;color:#004B9B;margin:16px 0 4px'>Maintenance préventive</h3><div style='font-size:11px'>"+(P.n?P.n+" WO préventifs (hors annulés et att. d'approbation) créés depuis janvier · "+P.cl+" clôturés · taux de clôture <b>"+_tnPct(P.taux)+"</b> (jalon "+(C.prevJ.k?C.prevJ.att+" % à "+C.prevJ.lib:"aucun échu")+" · objectif "+C.obj.prev+" % au 31/12, suivi "+C.prevJ.libK+") · "+P.enCours+" en cours · "+P.appro+" en attente d'approbation.":"Aucun WO préventif créé depuis janvier.")+" Retard actuel : <b>"+P.ouv+"</b> WO à clôturer"+(P.ouv?", le plus ancien créé il y a "+P.vieux+" jours":"")+".</div>";
   if(P.ouv) h+="<table width='100%' cellspacing='0' style='border-collapse:collapse;margin-top:6px'><tr><th style='"+th+"'>Ancienneté depuis la création</th><th style='"+th+";text-align:right'>WO à clôturer</th><th style='"+th+";text-align:right'>dont en attente d'approbation</th></tr>"
     +P.tr.map(function(t){ return "<tr><td style='"+td+"'>"+t.lib+"</td><td style='"+td+";text-align:right'>"+t.n+"</td><td style='"+td+";text-align:right'>"+t.appro+"</td></tr>"; }).join("")+"</table>";
   return h;
@@ -5435,7 +5561,7 @@ function _envCompute(s, periode){
     {key:"wo30", lib:"WO en cours / assignés depuis 30 jours ou plus", val:String(woL.length), obj:"≤ "+obj.wo30, st:stBas(woL.length,obj.wo30,Math.max(5,obj.wo30*2)), note:"Les WO en attente d'approbation ne sont pas comptés"},
     {key:"ttr", lib:"Réactivité : délai moyen de résolution", val:k.ttrN?k.ttrMoy.toFixed(1).replace(".",",")+" j":"—", obj:"≤ "+obj.ttr+" j", st:k.ttrN>=3?stBas(k.ttrMoy,obj.ttr,obj.ttr*1.5):"na", note:fastN?Math.round(fast/fastN*100)+" % des WO clôturés en 7 jours ou moins":"Moins de 3 WO clôturés"},
     {key:"reint", lib:"Réinterventions à 30 jours (même magasin, même équipement)", val:reint===null?"—":reint.toFixed(1).replace(".",",")+" %", obj:"≤ "+obj.reint+" %", st:reint===null?"na":stBas(reint,obj.reint,obj.reint*1.5), note:reint===null?"Volume insuffisant":rep+" sur "+elig+" WO clôturés"},
-    {key:"prev", lib:"Taux de clôture de la maintenance préventive (cumul depuis janvier)", val:kp?kp.taux.toFixed(1).replace(".",",")+" %":"—", obj:jal.k?"≥ "+jal.att+" % à "+jal.lib+" (objectif "+obj.prev+" % au 31/12)":"objectif "+obj.prev+" % au 31/12 (prochain jalon : "+jal.prochainPct+" % à "+jal.prochain+")", st:kp&&jal.k?stHaut(kp.taux,jal.att,10):"na", note:kp?fN(kp.cl)+" clôturés sur "+fN(kp.n)+" WO préventifs créés depuis janvier · "+fN(kp.appro)+" en attente d'approbation · suivi "+jal.libK:"", prev:true},
+    {key:"prev", lib:"Taux de clôture de la maintenance préventive (cumul depuis janvier)", val:kp?kp.taux.toFixed(1).replace(".",",")+" %":"—", obj:jal.k?"≥ "+jal.att+" % à "+jal.lib+" (objectif "+obj.prev+" % au 31/12)":"objectif "+obj.prev+" % au 31/12 (prochain jalon : "+jal.prochainPct+" % à "+jal.prochain+")", st:kp&&jal.k?stHaut(kp.taux,jal.att,10):"na", note:kp?fN(kp.cl)+" clôturés sur "+fN(kp.n)+" WO préventifs (hors annulés et att. d'approbation) créés depuis janvier · "+fN(kp.appro)+" en attente d'approbation · suivi "+jal.libK:"", prev:true},
     {key:"nps", lib:"NPS", val:k.npsN>=3?(k.npsScore>0?"+":"")+k.npsScore.toFixed(0):"—", obj:"≥ "+obj.nps, st:k.npsN>=3?stHaut(k.npsScore,obj.nps,15):"na", note:k.npsN>=3?k.npsN+" réponses":"Moins de 3 réponses"},
   ];
   if(!kp) rows=rows.filter(function(r){return !r.prev;});
@@ -6212,7 +6338,7 @@ function _rlpCompute(o){
   var P=_fbPairs(30,"strict",true); P.list.forEach(function(p){ var f=p.w._f; if(!f||f==="Inconnu"||!p.eligible) return; var s=G(f); s.el++; if(p.rep) s.rep++; });
   var sc={}; (_scRows||[]).forEach(function(x){ sc[x.f]=x; });
   var _d0=new Date(), _yr=String(_d0.getFullYear()), _mo0=_yr+"-"+("0"+(_d0.getMonth()+1)).slice(-2), PV={};
-  PREV.forEach(function(r){ if(!r._prest||!r._mo||r._mo.slice(0,4)!==_yr||r._mo>_mo0) return; var a=PV[r._prest]||(PV[r._prest]={n:0,cl:0}); if(r._e!=="AN") a.n++; if(r._e==="CL") a.cl++; });
+  PREV.forEach(function(r){ if(!r._prest||!r._mo||r._mo.slice(0,4)!==_yr||r._mo>_mo0) return; var a=PV[r._prest]||(PV[r._prest]={n:0,cl:0}); if(r._e!=="AN"&&r._e!=="APPRO") a.n++; if(r._e==="CL") a.cl++; });
   var L=Object.keys(S).map(function(k){ return S[k]; }).filter(function(s){ return s.n>=o.min; });
   var last=_rlLS("mc_relances_p");
   L.forEach(function(s){
@@ -6731,10 +6857,10 @@ function buildExcelWB(data, kpi){
   ];
   if(data.prev && data.prev.length>0){
     var kpiPrev=calcKPIsPrev(data.prev);
-    kpiRows.push([""],["MAINTENANCE PRÉVENTIVE — TAUX D'AVANCEMENT (clôturées ÷ demandes hors annulées)"]);
+    kpiRows.push([""],["MAINTENANCE PRÉVENTIVE — TAUX D'AVANCEMENT (clôturées ÷ demandes hors annulées et hors en attente d'approbation)"]);
     prevKindBlocks(data.prev).forEach(function(b){
       kpiRows.push([""],[b.lib],["Type de client","Demandes (hors annulées)","Assignées","En cours","Clôturées","Att. approbation","Annulées (exclues)","Taux d'avancement %"]);
-      b.types.concat([{type:"Total",s:b.all}]).forEach(function(t){ var x=t.s; kpiRows.push([t.type,x.n,x.as,x.ec,x.cl,x.appro,x.an,x.n?+(x.taux.toFixed(1)):""]); });
+      b.types.concat([{type:"Total",s:b.all}]).forEach(function(t){ var x=t.s; kpiRows.push([t.type,x.n,x.as,x.ec,x.cl,x.appro,x.an,x.b>0?+(x.taux.toFixed(1)):""]); });
     });
   }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kpiRows), "KPIs");
@@ -7010,7 +7136,8 @@ function genererPDFHtml(data, kpi, periodeLabel){
       var prevCl    = prevGroupe.filter(function(r){return r._e==="CL";}).length;
       var prevAppro = prevGroupe.filter(function(r){return r._e==="APPRO";});
       var prevAt    = prevGroupe.filter(function(r){return r._e==="AS"||r._e==="EC";}).length;
-      var prevTaux  = prevGroupe.length ? prevCl/prevGroupe.length*100 : 0;
+      var prevBaseG = prevGroupe.filter(function(r){return r._e!=="AN"&&r._e!=="APPRO";}).length;
+      var prevTaux  = prevBaseG ? prevCl/prevBaseG*100 : 0;
       var ptxC = prevTaux>=85?"#085041":prevTaux>=60?"#185FA5":prevTaux>=40?"#633806":"#791F1F";
       H.push("<h2 style='color:#004B9B;margin-top:18px'>🔧 Maintenance Préventive</h2>");
       H.push("<div class='kg' style='grid-template-columns:repeat(4,1fr);margin-bottom:10px'>");
@@ -8186,7 +8313,7 @@ function renderPrev(){
   // Graphique taux par prestataire (top 10)
   var pMap={};
   data.forEach(function(r){
-    if(r._e==="AN")return;
+    if(r._e==="AN"||r._e==="APPRO")return;   // côté prestataire : hors annulés ET hors « en attente d'approbation » (dépend du magasin)
     if(!pMap[r._prest])pMap[r._prest]={n:0,cl:0};
     pMap[r._prest].n++;if(r._e==="CL")pMap[r._prest].cl++;
   });
@@ -8198,6 +8325,28 @@ function renderPrev(){
       backgroundColor:topP.map(function(e){var t=e[1].n?e[1].cl/e[1].n*100:0;return t>=85?"#22c55e":t>=60?"#378ADD":t>=40?"#F59E0B":"#E24B4A";}),
       borderRadius:4}],
     {plugins:{legend:{display:false}},
+     onClick:function(e,els){ if(els&&els.length&&topP[els[0].index]) pvListe({p:topP[els[0].index][0]}); },
+     onHover:function(e,els){ e.native.target.style.cursor=(els&&els.length)?"pointer":"default"; },
+     scales:{x:{ticks:{color:tc(),font:{size:8},maxRotation:35},grid:{display:false}},
+             y:{min:0,max:100,ticks:{color:tc(),font:{size:9},callback:function(v){return v+"%";}},grid:{color:gc()}}}});
+
+  // Graphique taux par magasin (top 10 en volume) — hors annulés uniquement
+  var mgMap={};
+  data.forEach(function(r){
+    if(r._e==="AN"||!r._mag)return;
+    if(!mgMap[r._mag])mgMap[r._mag]={n:0,cl:0};
+    mgMap[r._mag].n++;if(r._e==="CL")mgMap[r._mag].cl++;
+  });
+  var topM=Object.entries(mgMap).sort(function(a,b){return b[1].n-a[1].n;}).slice(0,10);
+  pvCreateChart("pv-c-taux-mag","bar",
+    topM.map(function(e){return e[0].length>20?e[0].substring(0,20)+"…":e[0];}),
+    [{label:"Taux clôture %",
+      data:topM.map(function(e){return e[1].n?+(e[1].cl/e[1].n*100).toFixed(1):0;}),
+      backgroundColor:topM.map(function(e){var t=e[1].n?e[1].cl/e[1].n*100:0;return t>=85?"#22c55e":t>=60?"#378ADD":t>=40?"#F59E0B":"#E24B4A";}),
+      borderRadius:4}],
+    {plugins:{legend:{display:false}},
+     onClick:function(e,els){ if(els&&els.length&&topM[els[0].index]) pvListe({m:topM[els[0].index][0]}); },
+     onHover:function(e,els){ e.native.target.style.cursor=(els&&els.length)?"pointer":"default"; },
      scales:{x:{ticks:{color:tc(),font:{size:8},maxRotation:35},grid:{display:false}},
              y:{min:0,max:100,ticks:{color:tc(),font:{size:9},callback:function(v){return v+"%";}},grid:{color:gc()}}}});
 
@@ -8233,7 +8382,7 @@ function renderPrev(){
   var tbP=document.getElementById("pv-table-prest");
   if(tbP){
     tbP.innerHTML="<div class='tscroll'><table><thead><tr>"
-      +"<th>Prestataire</th><th>Total</th><th>Clôturés</th><th>Taux (hors annulés)</th><th>Att. appro.</th>"
+      +"<th>Prestataire</th><th>Total (hors annulés / att. appro.)</th><th>Clôturés</th><th>Taux</th><th>Att. appro. (exclus)</th>"
       +"</tr></thead><tbody>"
       +Object.entries(pMap).sort(function(a,b){return b[1].n-a[1].n;}).slice(0,50).map(function(e,i){
         var tx=e[1].n?e[1].cl/e[1].n*100:0;
@@ -8292,6 +8441,7 @@ function _pvListeRows(){
     if(_pvL.m && r._mag!==_pvL.m) return false;
     var st=_pvL.st;
     if(st==="") return r._e!=="AN";
+    if(st==="NA") return r._e!=="AN"&&r._e!=="APPRO";
     if(st==="ALL") return true;
     return r._e===st;
   });
@@ -8306,12 +8456,12 @@ function _pvListeTitre(){
   return "Préventif — "+(_pvL.t||"Tous formats")+" · "+(_PV_LIB[_pvL.e]||"");
 }
 function pvListe(spec,keep){
-  if(spec){ _pvL={on:true,t:spec.t||"",e:spec.e||"",p:spec.p||"",m:spec.m||"",n:200,st:spec.e||""}; }
+  if(spec){ _pvL={on:true,t:spec.t||"",e:spec.e||"",p:spec.p||"",m:spec.m||"",n:200,st:spec.e||(spec.p?"NA":"")}; }
   else if(!keep) return;
   var box=document.getElementById("pv-list"); if(!box) return;
   var prevQ=(document.getElementById("pv-l-q")||{value:""}).value; if(spec) prevQ="";
   var L=_pvListeRows(), shown=L.slice(0,_pvL.n);
-  var opts=[["","Tous statuts (hors annulés)"],["CL","Clôturés"],["AS","Assignés"],["EC","En cours"],["APPRO","En attente d'approbation"],["AN","Annulés"],["ALL","Tous y compris annulés"]];
+  var opts=[["","Tous statuts (hors annulés)"],["NA","Hors annulés et att. d'approbation"],["CL","Clôturés"],["AS","Assignés"],["EC","En cours"],["APPRO","En attente d'approbation"],["AN","Annulés"],["ALL","Tous y compris annulés"]];
   var th="<th>Créé</th><th>Créé par</th><th>Compte</th><th>Numéro</th><th>État</th><th>Équipement</th><th>Groupe d'affectation</th><th>Titre de la demande</th>";
   box.style.display="block";
   box.innerHTML="<div class='card' style='border:1px solid var(--blue)'><div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px'>"
@@ -8329,6 +8479,7 @@ function pvListe(spec,keep){
   var qi=document.getElementById("pv-l-q"); if(qi){ qi.value=prevQ; if(keep&&prevQ){ qi.focus(); qi.setSelectionRange(prevQ.length,prevQ.length); } }
   if(spec&&box.scrollIntoView) setTimeout(function(){ box.scrollIntoView({behavior:"smooth",block:"nearest"}); },50);
 }
+function _pvGoList(spec){ go("prev"); try{ renderPrev(); }catch(e){} pvListe(spec); }
 function pvListeFermer(){ _pvL.on=false; var b=document.getElementById("pv-list"); if(b){ b.style.display="none"; b.innerHTML=""; } }
 function pvListeExcel(){
   var L=_pvListeRows(); if(!L.length){ toast("Aucune demande à exporter",true); return; }
@@ -9214,7 +9365,8 @@ function renderGTOpex(){
   try{ renderPrevRegions(prevP,"gtopex-pv-"); _gtRenderRegLegend(); }catch(e){ console.log("GT préventif régions",e); }
   ["Hyper","Market","Match"].forEach(function(t){
     var k=t.toLowerCase();
-    renderTopFlopPrest(prevP, t, "gtopex-vtop-"+k, "gtopex-vflop-"+k, {f:"_prest", t:"_type", unit:"WO prév.", excl:"AN"});
+    renderTopFlopPrest(prevP, t, "gtopex-vtop-"+k, "gtopex-vflop-"+k, {f:"_prest", t:"_type", unit:"WO prév.", excl:["AN","APPRO"], click:function(d){ _pvGoList({p:d.l}); }});
+    renderTopFlopPrest(prevP, t, "gtopex-mvtop-"+k, "gtopex-mvflop-"+k, {f:"_mag", t:"_type", unit:"WO prév.", excl:["AN"], click:function(d){ _pvGoList({m:d.l}); }});
   });
 
   // ── VUE 3 : Taux clôture mensuel par région ──
@@ -9232,7 +9384,7 @@ function renderTopFlopPrest(wo, type, topId, flopId, opt){
   var map = {};
   wo.forEach(function(r){
     if(r[TF]!==type) return;
-    if(opt.excl && r._e===opt.excl) return;
+    if(opt.excl && [].concat(opt.excl).indexOf(r._e)>=0) return;
     if(r._e==="AN") return;   // taux de clôture : WO créés hors annulés
     var f = r[FLD]; if(!f || f==="Inconnu") return;
     if(!map[f]) map[f]={n:0,cl:0};
@@ -9247,7 +9399,7 @@ function renderTopFlopPrest(wo, type, topId, flopId, opt){
   var colTop  = function(d){return d.v>=85?"#1D9E75":d.v>=70?"#378ADD":"#BA7517";};
   var colFlop = function(d){return d.v<50?"#E24B4A":d.v<70?"#D85A30":"#BA7517";};
   var lbl = function(d){return d.v.toFixed(1)+"% · "+fN(d.n)+" "+UNIT;};
-  var click = function(d){openPrestataireDetail(d.l);};
+  var click = opt.click || function(d){openPrestataireDetail(d.l);};
   hbars(topId,  top,  colTop,  lbl, 10, click);
   hbars(flopId, flop, colFlop, lbl, 10, click);
   if(!arr.length){
@@ -9856,14 +10008,26 @@ function _fbRenderRep(o){
   _fbLast = {pairs:all, chronic:chronic, win:o.win, groups:P.groups};
 }
 
+var _fbRepSel={p:"",rows:[]};
+function _fbRepRow(p){ return [p.w._f||"", p.w["Numéro"]||"", p.w._m||"", _cmpEq(p.w)||"", _dfr(p.w._d), _dfr(p.F), p.w["Titre de la demande"]||"", p.rep["Numéro"]||"", _dfr(p.rep._d), p.days, _PV_LIB[p.rep._e]||p.rep._e||"", p.rep._f||"", p.rep["Titre de la demande"]||""]; }
+var _FB_REP_H=["Prestataire (WO d'origine)","WO d'origine","Magasin","Équipement","Créé le (origine)","Clôturé le","Titre WO d'origine","WO de réintervention","Créé le (réintervention)","Délai (j)","Statut réintervention","Prestataire de la réintervention","Titre WO de réintervention"];
 function fbOpenRepDetail(prest){
   var rows=_fbLast.pairs.filter(function(p){return p.rep && p.w._f===prest;}).sort(function(a,b){return a.days-b.days;});
-  var h="<div style='margin-bottom:8px;font-size:12px;color:var(--t2)'>"+fN(rows.length)+" réintervention(s) à moins de "+_fbLast.win+" jours après clôture, imputées à ce prestataire.</div>"
-    +"<table style='width:100%;border-collapse:collapse;font-size:11px'><thead><tr>"
-    +["WO clôturé","Clôturé le","WO de réintervention","Délai (j)","Magasin","Équipement","Titre du WO de réintervention"].map(function(t){return "<th style='padding:6px 8px;text-align:left'>"+t+"</th>";}).join("")+"</tr></thead><tbody>"
-    +rows.map(function(p){ return "<tr><td style='padding:5px 8px'>"+_cmpEsc(p.w["Numéro"])+"</td><td style='padding:5px 8px'>"+p.F.toLocaleDateString("fr-FR")+"</td><td style='padding:5px 8px'>"+_cmpEsc(p.rep["Numéro"])+"</td><td style='padding:5px 8px'><b>"+p.days+"</b></td><td style='padding:5px 8px'>"+_cmpEsc(p.w._m)+"</td><td style='padding:5px 8px'>"+_cmpEsc(_cmpEq(p.w))+"</td><td style='padding:5px 8px'>"+_cmpEsc(p.rep["Titre de la demande"])+"</td></tr>"; }).join("")
+  _fbRepSel={p:prest,rows:rows,win:_fbLast.win};
+  var td="padding:5px 8px;vertical-align:top", ths=["WO d'origine","Magasin","Équipement","Clôturé le","WO de réintervention","Délai (j)","Statut","Prestataire réintervention","Titre WO de réintervention"];
+  var h="<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap'><div style='font-size:12px;color:var(--t2)'>"+fN(rows.length)+" réintervention(s) à moins de "+_fbLast.win+" jours après clôture, imputées à ce prestataire (WO d'origine clôturé par lui).</div>"
+    +"<button class='btn-sm' onclick='fbRepExcel()' style='background:#12301f;color:#5DCAA5;border:1px solid #1d6a4c'>📥 Excel</button></div>"
+    +"<table style='width:100%;border-collapse:collapse;font-size:11px'><thead><tr>"+ths.map(function(t){return "<th style='padding:6px 8px;text-align:left'>"+t+"</th>";}).join("")+"</tr></thead><tbody>"
+    +rows.map(function(p){ return "<tr><td style='"+td+";white-space:nowrap'>"+_cmpEsc(p.w["Numéro"])+"</td><td style='"+td+"'>"+_cmpEsc(p.w._m)+"</td><td style='"+td+"'>"+_cmpEsc(_cmpEq(p.w))+"</td><td style='"+td+";white-space:nowrap'>"+_dfr(p.F)+"</td><td style='"+td+";white-space:nowrap'>"+_cmpEsc(p.rep["Numéro"])+"<div style='font-size:9px;color:var(--t3)'>créé le "+_dfr(p.rep._d)+"</div></td><td style='"+td+"'><b>"+p.days+"</b></td><td style='"+td+"'>"+_cmpEsc(_PV_LIB[p.rep._e]||p.rep._e)+"</td><td style='"+td+"'>"+_cmpEsc(p.rep._f||"")+"</td><td style='"+td+";max-width:340px'>"+_cmpEsc(p.rep["Titre de la demande"])+"</td></tr>"; }).join("")
     +"</tbody></table>";
-  _openDetailPanel(prest, "Pannes répétées — fenêtre "+_fbLast.win+" jours", h);
+  _openDetailPanel(prest, "Réinterventions — fenêtre "+_fbLast.win+" jours", h);
+}
+function fbRepExcel(){
+  var rows=_fbRepSel.rows||[]; if(!rows.length){ toast("Aucune réintervention à exporter",true); return; }
+  if(typeof XLSX==="undefined"||!XLSX.utils){ toast("Bibliothèque Excel indisponible",true); return; }
+  var ws=XLSX.utils.aoa_to_sheet([_FB_REP_H].concat(rows.map(_fbRepRow))); ws["!cols"]=[{wch:30},{wch:12},{wch:40},{wch:22},{wch:14},{wch:12},{wch:60},{wch:14},{wch:14},{wch:9},{wch:20},{wch:30},{wch:60}];
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Réinterventions");
+  XLSX.writeFile(wb,"Reinterventions_"+String(_fbRepSel.p).replace(/[^\w\-]+/g,"_").slice(0,40)+"_"+_fbRepSel.win+"j_"+new Date().toISOString().slice(0,10)+".xlsx");
 }
 function fbOpenChronic(i){
   var c=_fbLast.chronic[i]; if(!c) return;
@@ -10447,7 +10611,7 @@ function exporterGTOpex(){
   if(regX) prevX=prevX.filter(function(r){return r._reg===regX;});
   ["Hyper","Market","Match"].forEach(function(type){
     var pm={};
-    prevX.forEach(function(r){ if(r._type!==type||r._e==="AN"||!r._prest) return; if(!pm[r._prest]) pm[r._prest]={n:0,cl:0}; pm[r._prest].n++; if(r._e==="CL") pm[r._prest].cl++; });
+    prevX.forEach(function(r){ if(r._type!==type||r._e==="AN"||r._e==="APPRO"||!r._prest) return; if(!pm[r._prest]) pm[r._prest]={n:0,cl:0}; pm[r._prest].n++; if(r._e==="CL") pm[r._prest].cl++; });
     Object.keys(pm).filter(function(k){return pm[k].n>=minWOx;})
       .sort(function(x,y){return (pm[y].cl/pm[y].n)-(pm[x].cl/pm[x].n)||pm[y].n-pm[x].n;})
       .forEach(function(k,i){ vRows.push([i+1,k,type,pm[k].n,pm[k].cl,+(pm[k].cl/pm[k].n*100).toFixed(1)]); });
